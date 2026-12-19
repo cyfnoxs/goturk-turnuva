@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0f1f">
+<title>GÖKTÜRK BÜYÜK TURNUVA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --bg2:#10172e; --card:#141c38; --card2:#1a2447; --line:#25305c;
+  --text:#eef1fb; --muted:#8f9bc2; --gold:#f5c04a; --gold2:#ffdf8a; --green:#2ee6a6; --red:#ff6b6b;
+  --display:'Oswald','Arial Narrow',Impact,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+body{min-height:100vh;background:
+  radial-gradient(900px 420px at 50% -120px,rgba(46,230,166,.16),transparent 70%),
+  radial-gradient(700px 380px at 100% 0,rgba(245,192,74,.10),transparent 70%),var(--bg)}
+#app{max-width:720px;margin:0 auto;padding:0 16px calc(120px + env(safe-area-inset-bottom))}
+.hero{text-align:center;padding:34px 0 18px}
+.hero .trophy{font-size:40px;line-height:1}
+.hero h1{margin:6px 0 0;font:700 clamp(34px,10vw,56px)/1 var(--display);letter-spacing:.06em;color:var(--text)}
+.hero h2{margin:2px 0 0;font:500 clamp(18px,5.4vw,26px)/1.1 var(--display);letter-spacing:.32em;color:var(--gold);text-indent:.32em}
+.hero p{margin:12px 0 0;color:var(--muted);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.card.center{text-align:center;padding:28px 20px}
+.card h3{margin:0 0 6px;font:700 20px var(--display);letter-spacing:.04em}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:600;color:#15120a;
+  background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 6px 18px rgba(245,192,74,.22);text-decoration:none;display:inline-block;text-align:center}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button.ghost,.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
+button.danger{background:transparent;color:var(--red);border:1px solid rgba(255,107,107,.45);box-shadow:none}
+button.sm,.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
+input[type=text]{font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+textarea{font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;min-height:90px;resize:vertical}
+.avatar{width:100%;aspect-ratio:1/1;border-radius:14px;object-fit:cover;display:flex;align-items:center;justify-content:center;font:700 64px var(--display);color:rgba(255,255,255,.9);background:var(--card2)}
+img.avatar{display:block}
+/* ---- oy ekranı ---- */
+.cand{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;transition:border-color .2s}
+.cand.done{border-color:rgba(46,230,166,.55)}
+.cand .avatar{font-size:40px}
+.cand h4{margin:0 0 8px;font-size:18px}
+.scores{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.scores button{padding:0;height:46px;border-radius:12px;background:var(--bg2);color:var(--text);border:1px solid var(--line);box-shadow:none;font:700 19px var(--display)}
+.scores button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#15120a;border-color:transparent;transform:translateY(-1px);box-shadow:0 6px 14px rgba(245,192,74,.28)}
+.cap{min-height:18px;margin-top:6px;font-size:13px;color:var(--muted)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(10,15,31,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.bar .prog{flex:1;min-width:0}
+.track{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .25s}
+.bar .txt{font-size:13px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between;gap:8px}
+.bar .txt a{color:var(--gold);cursor:pointer;text-decoration:underline}
+/* ---- sonuçlar ---- */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:18px 0 8px}
+.pod{flex:1;max-width:190px;text-align:center}
+.pod .avatar{border-radius:50%;width:76%;margin:0 auto 8px;font-size:34px;border:3px solid var(--line)}
+.pod.p1 .avatar{width:92%;border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,192,74,.18),0 10px 30px rgba(245,192,74,.25)}
+.pod.p2 .avatar{border-color:#c9d3ee}.pod.p3 .avatar{border-color:#d49a68}
+.pod .nm{font-weight:700;font-size:15px;word-break:break-word}
+.pod .sc{font:700 26px var(--display);color:var(--gold);letter-spacing:.03em}
+.pod .blk{margin-top:6px;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;font:700 28px var(--display);color:rgba(255,255,255,.92)}
+.pod.p1 .blk{height:74px;background:linear-gradient(180deg,#d9a22b,#8a6416)}
+.pod.p2 .blk{height:54px;background:linear-gradient(180deg,#8e9ac0,#4b567c)}
+.pod.p3 .blk{height:40px;background:linear-gradient(180deg,#b5764a,#6d4328)}
+.row{display:grid;grid-template-columns:34px 48px 1fr auto;gap:12px;align-items:center;padding:12px 14px}
+.row .rk{font:700 22px var(--display);color:var(--muted);text-align:center}
+.row .avatar{width:48px;height:48px;border-radius:50%;font-size:20px}
+.row .nm{font-weight:600;word-break:break-word}
+.row .meter{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;margin-top:7px}
+.row .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:99px}
+.row .av{font:700 26px var(--display);color:var(--gold);text-align:right;line-height:1}
+.row .av small{display:block;font:500 12px system-ui;color:var(--muted);margin-top:3px}
+.dist{display:flex;gap:3px;align-items:flex-end;height:22px;margin-top:8px}
+.dist b{flex:1;background:var(--card2);border-radius:3px;min-height:3px;position:relative}
+.dist b.hi{background:rgba(245,192,74,.7)}
+.distlab{display:flex;gap:3px;font-size:10px;color:var(--muted)}.distlab span{flex:1;text-align:center}
+.ring{--p:0;width:120px;height:120px;border-radius:50%;margin:6px auto 14px;display:grid;place-items:center;
+  background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--bg2) 0)}
+.ring div{width:96px;height:96px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 28px var(--display)}
+/* ---- admin ---- */
+.sec{margin:26px 0 8px;font:700 13px var(--display);letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.vrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px}
+.vrow .nm{flex:1;min-width:110px;font-weight:600}
+.badge{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--bg2);color:var(--muted)}
+.badge.ok{background:rgba(46,230,166,.16);color:var(--green)}
+.arow{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.arow .avatar{width:64px;height:64px;border-radius:12px;font-size:26px}
+.arow .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.preview{width:84px;height:84px;border-radius:14px;object-fit:cover;background:var(--bg2)}
+/* ---- modal / toast ---- */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(3,6,16,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:380px;width:100%}
+.modal h3{margin:0 0 8px;font:700 22px var(--display);letter-spacing:.04em}
+.modal .acts{display:flex;gap:10px;margin-top:18px}.modal .acts button{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.show{opacity:1}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:sp .8s linear infinite;margin:30px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease-out}
+@media (max-width:420px){.cand{grid-template-columns:84px 1fr;gap:11px}.row{grid-template-columns:26px 42px 1fr auto;gap:9px}.row .avatar{width:42px;height:42px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ============================================================
+   AYAR: Supabase panelinden (Project Settings > API) kopyala
+   ============================================================ */
+const CONFIG = {
+  url: "https://xynlejqpyhygjzdxkzpz.supabase.co",
+  key: "sb_publishable_WFyKzb0vRQfcUhgRf7Oetw_j8AYaFyd"          // "anon public" ya da "publishable" anahtar. service_role KULLANMA!
+};
+/* ============================================================ */
+
+const SCORE_LABELS = ["Çok zayıf", "Zayıf", "İdare eder", "İyi", "Muhteşem"];
+const ERRORS = {
+  invalid_token: "Bu link geçersiz.",
+  already_voted: "Bu link ile zaten oy kullanıldı.",
+  not_voted: "Sonuçları görmek için önce oy vermelisin.",
+  bad_ratings: "Puanlar eksik ya da hatalı, sayfayı yenileyip tekrar dene.",
+  no_candidates: "Puanlanacak liste henüz hazır değil.",
+  bad_admin: "Admin şifresi yanlış.",
+  voting_started: "Oylama başladığı için liste değiştirilemez. Önce oyları sıfırla.",
+  voter_already_voted: "Oy kullanmış kişi silinemez.",
+  bad_name: "İsim boş olamaz."
+};
+
+const $app = document.getElementById("app");
+let pollTimer = null;
+
+/* ---------- küçük yardımcılar ---------- */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return e;
+}
+function mount(...nodes) { $app.replaceChildren(...nodes.flat()); window.scrollTo(0, 0); }
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function errText(e) {
+  const m = (e && e.message) || "";
+  if (ERRORS[m]) return ERRORS[m];
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.";
+  return "Bir sorun oluştu (" + (m || "bilinmeyen") + ").";
+}
+function stopPoll() { clearInterval(pollTimer); pollTimer = null; }
+
+async function rpc(fn, args) {
+  const headers = { "Content-Type": "application/json", apikey: CONFIG.key };
+  if (CONFIG.key.startsWith("eyJ")) headers.Authorization = "Bearer " + CONFIG.key;
+  const r = await fetch(CONFIG.url + "/rest/v1/rpc/" + fn, { method: "POST", headers, body: JSON.stringify(args || {}) });
+  const txt = await r.text();
+  let j = null; try { j = JSON.parse(txt); } catch (_) {}
+  if (!r.ok) throw new Error((j && j.message) || "http_" + r.status);
+  return j;
+}
+
+const PALETTE = ["#3b5bdb", "#0ca678", "#e8590c", "#ae3ec9", "#1098ad", "#c92a6d", "#5c7cfa", "#e67700", "#2f9e44"];
+function avatar(c, cls) {
+  const src = c.photo && /^data:image\//.test(c.photo) ? c.photo : null;
+  if (src) return h("img", { class: "avatar " + (cls || ""), src, alt: c.name, loading: "lazy" });
+  let n = 0; for (const ch of c.name) n = (n * 31 + ch.codePointAt(0)) >>> 0;
+  return h("div", { class: "avatar " + (cls || ""), style: "background:" + PALETTE[n % PALETTE.length] }, c.name.trim().charAt(0).toLocaleUpperCase("tr"));
+}
+
+function hero(sub) {
+  return h("div", { class: "hero" },
+    h("div", { class: "trophy" }, "🏆"),
+    h("h1", {}, "GÖKTÜRK"),
+    h("h2", {}, "BÜYÜK TURNUVA"),
+    sub ? h("p", {}, sub) : null);
+}
+function modal(title, text, okLabel, danger) {
+  return new Promise(res => {
+    const done = v => { ov.remove(); res(v); };
+    const ov = h("div", { class: "ov", onclick: e => { if (e.target === ov) done(false); } },
+      h("div", { class: "modal pop", role: "dialog", "aria-modal": "true" },
+        h("h3", {}, title), h("div", { class: "muted" }, text),
+        h("div", { class: "acts" },
+          h("button", { class: "ghost", onclick: () => done(false) }, "Vazgeç"),
+          h("button", { class: danger ? "danger" : "", onclick: () => done(true) }, okLabel))));
+    document.body.append(ov);
+  });
+}
+const spinner = () => h("div", { class: "spin", role: "status", "aria-label": "Yükleniyor" });
+function errorCard(e, retry) {
+  return h("div", { class: "card center" }, h("h3", {}, "Olmadı"), h("p", { class: "muted" }, errText(e)),
+    retry ? h("button", { onclick: retry }, "Tekrar dene") : null);
+}
+
+/* ---------- yönlendirme ---------- */
+function route() {
+  stopPoll();
+  if (CONFIG.url.includes("YOUR-PROJECT") || CONFIG.key.includes("YOUR-ANON")) {
+    return mount(hero(), h("div", { class: "card center" }, h("h3", {}, "Kurulum eksik"),
+      h("p", { class: "muted" }, "index.html dosyasının başındaki CONFIG alanına Supabase adresini ve anahtarını yaz.")));
+  }
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get("admin")) return adminView(p.get("admin"));
+  if (p.get("k")) return voterView(p.get("k"));
+  mount(hero(), h("div", { class: "card center" }, h("h3", {}, "Davet linkinle gir"),
+    h("p", { class: "muted" }, "Bu oylamaya sadece sana özel gönderilen link ile girilebilir.")));
+}
+addEventListener("hashchange", route);
+
+/* ============================================================
+   OY VEREN EKRANI
+   ============================================================ */
+async function voterView(token) {
+  mount(hero(), spinner());
+  let st;
+  try { st = await rpc("gt_get_state", { p_token: token }); }
+  catch (e) { return mount(hero(), errorCard(e, () => voterView(token))); }
+  if (!st.valid) return mount(hero(), h("div", { class: "card center" }, h("h3", {}, "Link geçersiz"),
+    h("p", { class: "muted" }, "Bu link hatalı ya da silinmiş. Linki gönderen kişiden yenisini iste.")));
+  if (st.voted) return resultsView(token, st.name);
+  if (!st.candidates.length) return mount(hero("Merhaba " + st.name), h("div", { class: "card center" },
+    h("h3", {}, "Liste hazırlanıyor"), h("p", { class: "muted" }, "Puanlanacak liste henüz eklenmedi, biraz sonra tekrar bak.")));
+  renderBallot(token, st);
+}
+
+function loadDraft(token, cands) {
+  try {
+    const d = JSON.parse(localStorage.getItem("gt_draft_" + token.slice(0, 12)) || "{}");
+    const ids = new Set(cands.map(c => c.id)), out = {};
+    for (const [k, v] of Object.entries(d)) if (ids.has(k) && v >= 1 && v <= 5) out[k] = v;
+    return out;
+  } catch (_) { return {}; }
+}
+function saveDraft(token, r) { try { localStorage.setItem("gt_draft_" + token.slice(0, 12), JSON.stringify(r)); } catch (_) {} }
+function clearDraft(token) { try { localStorage.removeItem("gt_draft_" + token.slice(0, 12)); } catch (_) {} }
+
+function renderBallot(token, st) {
+  const cands = st.candidates, ratings = loadDraft(token, cands);
+  const cards = {}, caps = {}, btns = {};
+
+  const list = cands.map(c => {
+    const cap = h("div", { class: "cap" });
+    const row = h("div", { class: "scores", role: "group", "aria-label": c.name + " için puan" },
+      [1, 2, 3, 4, 5].map(n => {
+        const b = h("button", { "aria-label": n + " puan", onclick: () => setScore(c.id, n) }, n);
+        (btns[c.id] = btns[c.id] || {})[n] = b; return b;
+      }));
+    const card = h("div", { class: "card cand", id: "c-" + c.id }, avatar(c), h("div", {}, h("h4", {}, c.name), row, cap));
+    cards[c.id] = card; caps[c.id] = cap; return card;
+  });
+
+  const fill = h("i"), count = h("span"), jump = h("a", { onclick: goFirstMissing }, "");
+  const send = h("button", { onclick: submit }, "Oyları gönder");
+  const bar = h("div", { class: "bar" }, h("div", { class: "in" },
+    h("div", { class: "prog" }, h("div", { class: "track" }, fill), h("div", { class: "txt" }, count, jump)), send));
+
+  function paint(id) {
+    const v = ratings[id];
+    for (let n = 1; n <= 5; n++) {
+      btns[id][n].classList.toggle("on", v === n);
+      btns[id][n].setAttribute("aria-pressed", String(v === n));
+    }
+    caps[id].textContent = v ? SCORE_LABELS[v - 1] : "";
+    cards[id].classList.toggle("done", !!v);
+  }
+  function refresh() {
+    const done = cands.filter(c => ratings[c.id]).length;
+    fill.style.width = (done / cands.length * 100) + "%";
+    count.textContent = done + " / " + cands.length + " puanlandı";
+    jump.textContent = done < cands.length ? "Eksik olana git" : "";
+    send.disabled = done < cands.length;
+  }
+  function setScore(id, n) { ratings[id] = n; saveDraft(token, ratings); paint(id); refresh(); }
+  function goFirstMissing() {
+    const c = cands.find(x => !ratings[x.id]);
+    if (c) cards[c.id].scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  async function submit() {
+    const ok = await modal("Oyları gönderelim mi?", "Gönderdikten sonra puanlarını değiştiremezsin. Kimin kaç puan verdiği kimseye gösterilmez.", "Evet, gönder");
+    if (!ok) return;
+    send.disabled = true; send.textContent = "Gönderiliyor…";
+    try {
+      await rpc("gt_submit", { p_token: token, p_ratings: cands.map(c => ({ id: c.id, score: ratings[c.id] })) });
+      clearDraft(token);
+      toast("Oyların alındı ✓");
+      resultsView(token, st.name);
+    } catch (e) {
+      if (e.message === "already_voted") return resultsView(token, st.name);
+      send.textContent = "Oyları gönder"; refresh();
+      toast(errText(e));
+    }
+  }
+
+  cands.forEach(c => paint(c.id));
+  refresh();
+  mount(hero("Merhaba " + st.name + "! Herkese 1 ile 5 arasında puan ver."), list, bar);
+}
+
+/* ============================================================
+   SONUÇLAR
+   ============================================================ */
+async function resultsView(token, name) {
+  stopPoll();
+  mount(hero(), spinner());
+  const load = async () => {
+    const res = await rpc("gt_results", { p_token: token });
+    if (res.open) { stopPoll(); mount(hero(name ? name + ", işte sonuçlar" : "Sonuçlar"), renderResults(res)); }
+    else mount(waitingCard(res));
+  };
+  try { await load(); } catch (e) { return mount(hero(), errorCard(e, () => resultsView(token, name))); }
+  if (!document.querySelector(".podium")) {
+    pollTimer = setInterval(() => load().catch(() => {}), 8000);
+  }
+}
+function waitingCard(res) {
+  const pct = res.total ? Math.round(res.voted / res.total * 100) : 0;
+  const ring = h("div", { class: "ring", style: "--p:" + pct }, h("div", {}, res.voted + "/" + res.total));
+  return [hero(), h("div", { class: "card center pop" },
+    h("h3", {}, "Oyların alındı ✓"), ring,
+    h("p", { class: "muted" }, "Herkes oy verince sonuçlar burada açılacak. Bu sayfa kendiliğinden güncellenir, istersen linke sonra tekrar girebilirsin."))];
+}
+
+function renderResults(res) {
+  const list = res.candidates;
+  if (!list.length) return h("div", { class: "card center" }, "Henüz sonuç yok.");
+  const fmt = v => v == null ? "–" : Number(v).toFixed(2).replace(".", ",");
+  const top = list.slice(0, 3);
+  const slot = (c, i) => h("div", { class: "pod p" + (i + 1) },
+    avatar(c), h("div", { class: "nm" }, c.name), h("div", { class: "sc" }, fmt(c.avg)),
+    h("div", { class: "blk" }, c.rank));
+  const order = top.length === 3 ? [1, 0, 2] : top.length === 2 ? [1, 0] : [0];
+  const podium = h("div", { class: "podium pop" }, order.map(i => slot(top[i], i)));
+
+  const rows = list.map(c => {
+    const max = Math.max(1, ...c.dist), hi = c.dist.indexOf(Math.max(...c.dist));
+    return h("div", { class: "card row" },
+      h("div", { class: "rk" }, c.rank),
+      avatar(c),
+      h("div", {}, h("div", { class: "nm" }, c.name),
+        h("div", { class: "meter" }, h("i", { style: "width:" + ((c.avg || 0) / 5 * 100) + "%" })),
+        h("div", { class: "dist", title: "Puan dağılımı" }, c.dist.map((v, i) =>
+          h("b", { class: i === hi && v ? "hi" : "", style: "height:" + Math.max(3, v / max * 22) + "px", title: (i + 1) + " puan: " + v + " kişi" }))),
+        h("div", { class: "distlab" }, [1, 2, 3, 4, 5].map(n => h("span", {}, n)))),
+      h("div", { class: "av" }, fmt(c.avg), h("small", {}, c.n + " oy")));
+  });
+  return h("div", {}, podium, h("div", { class: "sec" }, "Genel sıralama"), rows,
+    h("p", { class: "muted small", style: "text-align:center;margin-top:18px" },
+      res.voted + "/" + res.total + " kişi oy verdi · kimin kaç verdiği saklanmaz"));
+}
+
+/* ============================================================
+   ADMIN
+   ============================================================ */
+function shrinkPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const S = 420, side = Math.min(img.width, img.height);
+      const sx = (img.width - side) / 2, sy = (img.height - side) * 0.3;   // portrelerde yüzü korumak için biraz yukarıdan kes
+      const cv = document.createElement("canvas"); cv.width = cv.height = S;
+      cv.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, S, S);
+      URL.revokeObjectURL(url); resolve(cv.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Foto okunamadı")); };
+    img.src = url;
+  });
+}
+
+async function adminView(secret) {
+  mount(hero("Admin paneli"), spinner());
+  let st;
+  const reload = async () => {
+    try { st = await rpc("gt_admin_state", { p_admin: secret }); }
+    catch (e) { return mount(hero("Admin paneli"), errorCard(e, reload)); }
+    draw();
+  };
+  const act = async (fn, args, okMsg) => {
+    try { await rpc(fn, Object.assign({ p_admin: secret }, args)); if (okMsg) toast(okMsg); await reload(); }
+    catch (e) { toast(errText(e)); }
+  };
+  const base = location.origin + location.pathname;
+  const linkOf = v => base + "#k=" + v.token;
+
+  function draw() {
+    const total = st.voters.length, voted = st.voters.filter(v => v.voted).length;
+
+    /* durum */
+    const status = h("div", { class: "card" },
+      h("div", { style: "display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center" },
+        h("div", {}, h("h3", {}, voted + " / " + total + " kişi oy verdi"),
+          h("div", { class: "muted small" }, st.open ? "Sonuçlar açık" : "Sonuçlar kapalı: herkes oy verince otomatik açılır")),
+        h("button", { class: "ghost sm", onclick: () => act("gt_admin_set_open", { p_open: !st.forced }, st.forced ? "Sonuçlar kapatıldı" : "Sonuçlar açıldı") },
+          st.forced ? "Zorla açmayı kapat" : "Sonuçları şimdi aç")),
+      h("p", { class: "muted small", style: "margin:10px 0 0" },
+        "Not: Sonuçlar herkes bitirmeden açılırsa, erken oy verenlerin puanları sonradan oy verenler tarafından tahmin edilebilir."));
+
+    /* kişiler */
+    const voters = st.voters.map(v => {
+      const link = linkOf(v);
+      const wa = "https://wa.me/?text=" + encodeURIComponent("GÖKTÜRK BÜYÜK TURNUVA oylaması 🏆\nSana özel link (kimseyle paylaşma):\n" + link);
+      return h("div", { class: "card vrow" },
+        h("div", { class: "nm" }, v.name), h("span", { class: "badge " + (v.voted ? "ok" : "") }, v.voted ? "✓ oy verdi" : "bekliyor"),
+        h("button", { class: "ghost sm", onclick: () => copy(link) }, "Linki kopyala"),
+        h("a", { class: "btn ghost sm", href: wa, target: "_blank", rel: "noopener" }, "WhatsApp"),
+        v.voted ? null : h("button", { class: "danger sm", "aria-label": v.name + " kişisini sil", onclick: async () => {
+          if (await modal(v.name + " silinsin mi?", "Bu kişinin linki çalışmaz hale gelir.", "Sil", true)) act("gt_admin_delete_voter", { p_id: v.id }, "Silindi");
+        } }, "Sil"));
+    });
+    const names = h("textarea", { placeholder: "Her satıra bir isim yaz", "aria-label": "Oy verecek kişiler" });
+    const addV = h("div", { class: "card" }, names,
+      h("div", { style: "margin-top:10px" }, h("button", { onclick: async () => {
+        const list = names.value.split("\n").map(s => s.trim()).filter(Boolean);
+        if (!list.length) return toast("En az bir isim yaz");
+        try { for (const n of list) await rpc("gt_admin_add_voter", { p_admin: secret, p_name: n }); toast(list.length + " kişi eklendi"); await reload(); }
+        catch (e) { toast(errText(e)); await reload(); }
+      } }, "Kişileri ekle ve link üret")));
+
+    /* adaylar */
+    const locked = st.voters.some(v => v.voted);
+    const cands = st.candidates.map(c => {
+      const nm = h("input", { type: "text", value: c.name, "aria-label": "İsim" });
+      const file = h("input", { type: "file", accept: "image/*", onchange: async e => {
+        const f = e.target.files[0]; if (!f) return;
+        try { const photo = await shrinkPhoto(f); await act("gt_admin_update_candidate", { p_id: c.id, p_name: nm.value, p_photo: photo }, "Foto güncellendi"); }
+        catch (er) { toast(errText(er)); }
+      } });
+      return h("div", { class: "card arow" }, avatar(c),
+        h("div", {}, nm, h("div", { class: "acts" },
+          h("button", { class: "ghost sm", onclick: () => act("gt_admin_update_candidate", { p_id: c.id, p_name: nm.value, p_photo: null }, "Kaydedildi") }, "İsmi kaydet"),
+          h("span", { class: "btn ghost sm file" }, "Foto değiştir", file),
+          locked ? null : h("button", { class: "danger sm", onclick: async () => {
+            if (await modal(c.name + " silinsin mi?", "Listeden kaldırılır.", "Sil", true)) act("gt_admin_delete_candidate", { p_id: c.id }, "Silindi");
+          } }, "Sil"))));
+    });
+    let newPhoto = null;
+    const newName = h("input", { type: "text", placeholder: "Aday adı", "aria-label": "Yeni aday adı" });
+    const prev = h("img", { class: "preview", alt: "", style: "display:none" });
+    const newFile = h("input", { type: "file", accept: "image/*", onchange: async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { newPhoto = await shrinkPhoto(f); prev.src = newPhoto; prev.style.display = "block"; } catch (er) { toast(errText(er)); }
+    } });
+    const addC = h("div", { class: "card" },
+      locked ? h("p", { class: "muted small", style: "margin:0" }, "Oylama başladığı için liste kilitli. Değiştirmek için aşağıdan oyları sıfırla.") : [
+        newName,
+        h("div", { style: "display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap" }, prev,
+          h("span", { class: "btn ghost sm file" }, "Foto seç", newFile),
+          h("button", { onclick: async () => {
+            if (!newName.value.trim()) return toast("Bir isim yaz");
+            await act("gt_admin_add_candidate", { p_name: newName.value, p_photo: newPhoto }, "Eklendi");
+          } }, "Adayı ekle"))]);
+
+    const resultsBlock = st.results ? [h("div", { class: "sec" }, "Sonuçlar"), renderResults(st.results)] : [];
+
+    const reset = h("div", { class: "card" }, h("p", { class: "muted small", style: "margin-top:0" },
+      "Tüm oyları siler, herkes yeniden oy verebilir. Kişiler, linkler ve liste kalır."),
+      h("button", { class: "danger", onclick: async () => {
+        if (await modal("Tüm oylar silinsin mi?", "Bu işlem geri alınamaz.", "Evet, sıfırla", true)) act("gt_admin_reset", {}, "Oylar sıfırlandı");
+      } }, "Oyları sıfırla"));
+
+    mount(hero("Admin paneli"), status,
+      h("div", { class: "sec" }, "Oy verecek kişiler ve linkleri"), voters, addV,
+      h("div", { class: "sec" }, "Puanlanacak adaylar"), cands, addC,
+      resultsBlock, h("div", { class: "sec" }, "Tehlikeli bölge"), reset);
+  }
+
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); toast("Link kopyalandı"); }
+    catch (_) {
+      const t = h("textarea", { style: "position:fixed;opacity:0" }); t.value = text; document.body.append(t); t.select();
+      try { document.execCommand("copy"); toast("Link kopyalandı"); } catch (__) { toast("Kopyalanamadı"); }
+      t.remove();
+    }
+  }
+  reload();
+}
+
+route();
+</script>
+</body>
+</html>
