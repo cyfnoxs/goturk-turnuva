@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a0f1f">
-<title>GÖKTÜRK BÜYÜK TURNUVA</title>
+<title>AÇIK ARTIRMA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
@@ -162,6 +162,8 @@ button.big{width:100%;font-size:20px;padding:16px 18px;font-family:var(--display
    AYAR: Supabase panelinden (Project Settings > API) kopyala
    ============================================================ */
 const CONFIG = {
+  title1: "AÇIK ARTIRMA", // sayfa başlığı (büyük satır)
+  title2: "OYUNU",        // alt başlık (renkli satır)
   url: "https://xynlejqpyhygjzdxkzpz.supabase.co",
   key: "sb_publishable_WFyKzb0vRQfcUhgRf7Oetw_j8AYaFyd"          // "anon public" ya da "publishable" anahtar. service_role KULLANMA!
 };
@@ -178,7 +180,7 @@ const ERRORS = {
   voting_started: "Oylama başladığı için liste değiştirilemez. Önce oyları sıfırla.",
   voter_already_voted: "Oy kullanmış kişi silinemez.",
   bad_name: "İsim boş olamaz.",
-  lot_closed: "Bu aday için süre doldu.",
+  lot_closed: "Bu ürün için süre doldu.",
   bad_amount: "Geçerli bir tutar yaz.",
   not_enough_budget: "Bakiyen bu teklif için yetmiyor.",
   already_highest: "En yüksek teklif zaten sende.",
@@ -243,8 +245,8 @@ function avatar(c, cls) {
 function hero(sub) {
   return h("div", { class: "hero" },
     h("div", { class: "trophy" }, "🏆"),
-    h("h1", {}, "GÖKTÜRK"),
-    h("h2", {}, "BÜYÜK TURNUVA"),
+    h("h1", {}, CONFIG.title1),
+    h("h2", {}, CONFIG.title2),
     sub ? h("p", {}, sub) : null);
 }
 function modal(title, text, okLabel, danger) {
@@ -464,7 +466,7 @@ async function gameView(token, name) {
       const el = sinceStart();
       if (el >= SPIN) { reel.textContent = st.bonus; reel.classList.add("land"); final(); }
       else spinReel(reel, st.players.map(p => p.name), st.bonus, SPIN - el, final);
-    }, update(s) { strip.upd(s); }, tick() { tl.textContent = "İlk aday " + secs() + " sn sonra açılıyor"; } };
+    }, update(s) { strip.upd(s); }, tick() { tl.textContent = "İlk ürün " + secs() + " sn sonra açılıyor"; } };
   }
 
   /* ----- canlı açık artırma ----- */
@@ -500,7 +502,7 @@ async function gameView(token, name) {
       : null;
     const node = h("div", {},
       h("div", { class: "card center pop" },
-        h("div", { class: "muted small" }, "ADAY " + ord + " / " + st.lot.total),
+        h("div", { class: "muted small" }, "ÜRÜN " + ord + " / " + st.lot.total),
         h("div", { class: "lotimg" }, avatar(c)), h("h2", { class: "lotname" }, c.name),
         h("div", { class: "track big" }, fill), timerTxt, price, lead),
       controls, h("div", { class: "sec" }, "Oyuncuların kalan parası"), strip,
@@ -543,8 +545,8 @@ async function gameView(token, name) {
       h("h2", { class: "lotname" }, c.name),
       sold ? h("div", { class: "price" }, money(L.price)) : h("div", { class: "muted" }, "Sonda rulete girecek, rastgele biri ücretsiz alacak"),
       sold && L.blurb ? h("blockquote", { class: "blurb" }, "“" + L.blurb + "”") : null,
-      mineWin ? h("div", { class: "muted small" }, "Bu aday artık envanterinde.") : null, tl), strip);
-    return { node, update(s) { strip.upd(s); }, tick() { tl.textContent = "Sıradaki aday " + secs() + " sn sonra"; } };
+      mineWin ? h("div", { class: "muted small" }, "Bu ürün artık envanterinde.") : null, tl), strip);
+    return { node, update(s) { strip.upd(s); }, tick() { tl.textContent = "Sıradaki ürün " + secs() + " sn sonra"; } };
   }
 
   /* ----- talipsiz adaylar ruleti ----- */
@@ -554,7 +556,7 @@ async function gameView(token, name) {
     const msg = h("div", { class: "hb" }), blurb = h("div", {});
     const strip = playerStrip();
     const node = h("div", {}, h("div", { class: "card center pop" },
-      h("div", { class: "muted small" }, "TALİPSİZ ADAY RULETİ " + R.ord + " / " + R.total),
+      h("div", { class: "muted small" }, "SATILMAYAN ÜRÜN RULETİ " + R.ord + " / " + R.total),
       h("div", { class: "lotimg small" }, avatar(c)), h("h2", { class: "lotname" }, c.name),
       reel, msg, blurb), strip);
     const SPIN = 5000;
@@ -635,10 +637,10 @@ function renderTeams(teams) {
     h("div", { class: "meter" }, h("i", { style: "width:" + (t.score || 0) + "%" })),
     t.items.length
       ? h("div", { class: "chips" }, t.items.map(i => h("span", { class: "chip" }, i.name + " · " + (i.via === "rulet" ? "Rulet" : money(i.price)))))
-      : h("div", { class: "muted small" }, "Aday alamadı")));
+      : h("div", { class: "muted small" }, "Ürün alamadı")));
   return [banner, h("div", { class: "sec" }, "Takım sıralaması"), ...rows,
-    h("p", { class: "muted small", style: "text-align:center" }, "Takım puanı = adaylarının ortalama puanları (×20, 100 üzerinden). Bireysel puanlar gösterilmez."),
-    h("div", { class: "sec" }, "Aday puanları")];
+    h("p", { class: "muted small", style: "text-align:center" }, "Takım puanı = ürünlerinin ortalama puanları (×20, 100 üzerinden). Bireysel puanlar gösterilmez."),
+    h("div", { class: "sec" }, "Ürün puanları")];
 }
 function renderResults(res) {
   return h("div", {}, renderTeams(res.teams), renderCandidateResults(res));
@@ -709,7 +711,7 @@ async function adminView(secret) {
 
     /* durum */
     const ready = st.voters.filter(v => v.ready).length;
-    const PH = { voting: "Oylama ve lobi", intro: "Başlangıç ruleti", lot: "Açık artırma sürüyor", interlude: "Açık artırma sürüyor", roulette: "Talipsiz adaylar ruleti", done: "Bitti, sonuçlar açık" };
+    const PH = { voting: "Oylama ve lobi", intro: "Başlangıç ruleti", lot: "Açık artırma sürüyor", interlude: "Açık artırma sürüyor", roulette: "Satılmayan ürünler ruleti", done: "Bitti, sonuçlar açık" };
     const status = h("div", { class: "card" },
       h("h3", {}, voted + " / " + total + " kişi oy verdi · " + ready + " kişi hazır"),
       h("div", { class: "muted small" }, PH[st.phase] || st.phase), h("div", { id: "adminlive", class: "small", style: "color:var(--gold);margin-top:4px" }),
@@ -721,7 +723,7 @@ async function adminView(secret) {
           if (await modal("Açık artırma sıfırlansın mı?", "Teklifler, bakiyeler ve envanterler silinir. Puanlar ve lobi kalır, herkes yeniden hazır demeli.", "Sıfırla", true)) act("gt_admin_reset_auction", {}, "Açık artırma sıfırlandı");
         } }, "Açık artırmayı sıfırla") : null,
         st.phase === "voting" && total > 0 && voted === total ? h("button", { class: "ghost sm", onclick: async () => {
-          if (await modal("Açık artırma olmadan açılsın mı?", "Sadece aday puanları gösterilir, takım sıralaması olmaz.", "Sonuçları aç")) act("gt_admin_skip_auction", {}, "Sonuçlar açıldı");
+          if (await modal("Açık artırma olmadan açılsın mı?", "Sadece ürün puanları gösterilir, takım sıralaması olmaz.", "Sonuçları aç")) act("gt_admin_skip_auction", {}, "Sonuçlar açıldı");
         } }, "Açık artırma olmadan sonuçları aç") : null),
       h("p", { class: "muted small", style: "margin:10px 0 0" },
         "Herkes oyunu verip lobide HAZIRIM tuşuna basar. Başlat'a basınca sadece hazır olanlar oyuna girer; 2 kişiyle de 9 kişiyle de oynanabilir."));
@@ -729,7 +731,7 @@ async function adminView(secret) {
     /* kişiler */
     const voters = st.voters.map(v => {
       const link = linkOf(v);
-      const wa = "https://wa.me/?text=" + encodeURIComponent("GÖKTÜRK BÜYÜK TURNUVA oylaması 🏆\nSana özel link (kimseyle paylaşma):\n" + link);
+      const wa = "https://wa.me/?text=" + encodeURIComponent(CONFIG.title1 + " " + CONFIG.title2 + " oylaması 🏆\nSana özel link (kimseyle paylaşma):\n" + link);
       return h("div", { class: "card vrow" },
         h("div", { class: "nm" }, v.name), h("span", { class: "badge " + (v.voted ? "ok" : "") }, v.voted ? "✓ oy verdi" : "bekliyor"), v.ready ? h("span", { class: "badge ok" }, "✓ hazır") : null,
         h("button", { class: "ghost sm", onclick: () => copy(link) }, "Linki kopyala"),
@@ -766,7 +768,7 @@ async function adminView(secret) {
           } }, "Sil"))));
     });
     let newPhoto = null;
-    const newName = h("input", { type: "text", placeholder: "Aday adı", "aria-label": "Yeni aday adı" });
+    const newName = h("input", { type: "text", placeholder: "Ürün adı", "aria-label": "Yeni ürün adı" });
     const newBlurb = h("input", { type: "text", placeholder: "Açık artırmada çıkacak cümle (sadece satışta gösterilir)", "aria-label": "Cümle", style: "margin-top:10px" });
     const prev = h("img", { class: "preview", alt: "", style: "display:none" });
     const newFile = h("input", { type: "file", accept: "image/*", onchange: async e => {
@@ -781,7 +783,7 @@ async function adminView(secret) {
           h("button", { onclick: async () => {
             if (!newName.value.trim()) return toast("Bir isim yaz");
             await act("gt_admin_add_candidate", { p_name: newName.value, p_photo: newPhoto, p_blurb: newBlurb.value }, "Eklendi");
-          } }, "Adayı ekle"))]);
+          } }, "Ürünü ekle"))]);
 
     const resultsBlock = st.results ? [h("div", { class: "sec" }, "Sonuçlar"), renderResults(st.results)] : [];
 
@@ -793,7 +795,7 @@ async function adminView(secret) {
 
     mount(hero("Admin paneli"), status,
       h("div", { class: "sec" }, "Oy verecek kişiler ve linkleri"), voters, addV,
-      h("div", { class: "sec" }, "Puanlanacak adaylar"), cands, addC,
+      h("div", { class: "sec" }, "Açık artırılacak ürünler"), cands, addC,
       resultsBlock, h("div", { class: "sec" }, "Tehlikeli bölge"), reset);
   }
 
@@ -806,7 +808,7 @@ async function adminView(secret) {
     }
   }
   /* durum değişirse (yeni oy, yeni hazır, faz) paneli yeniler; yazı yazarken dokunmaz */
-  const liveTxt = s => s.phase === "lot" || s.phase === "interlude" ? "Aday " + s.lot_idx + " / " + s.n_lots : "";
+  const liveTxt = s => s.phase === "lot" || s.phase === "interlude" ? "Ürün " + s.lot_idx + " / " + s.n_lots : "";
   pollTimer = setInterval(async () => {
     try {
       const s = await rpc("gt_admin_status", { p_admin: secret });
