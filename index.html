@@ -109,6 +109,48 @@ img.avatar{display:block}
 .pop{animation:pop .35s ease-out}
 @media (max-width:420px){.cand{grid-template-columns:84px 1fr;gap:11px}.row{grid-template-columns:26px 42px 1fr auto;gap:9px}.row .avatar{width:42px;height:42px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---- lobi / açık artırma ---- */
+button.big{width:100%;font-size:20px;padding:16px 18px;font-family:var(--display);letter-spacing:.06em}
+.lobby .vrow{padding:10px 14px}
+.banner{background:rgba(245,192,74,.08);border-color:rgba(245,192,74,.4);text-align:center;color:var(--gold2);font-size:14px}
+.reel{font:700 clamp(30px,9vw,44px)/1.1 var(--display);letter-spacing:.05em;min-height:56px;display:flex;align-items:center;justify-content:center;margin:10px 0;color:var(--text);word-break:break-word}
+.reel.land{color:var(--gold);animation:pop .4s ease-out}
+.hb{font:700 clamp(22px,6.5vw,30px)/1.15 var(--display);letter-spacing:.04em;color:var(--gold);margin:6px 0}
+.party{font-size:44px;line-height:1}
+.card.sold{border-color:rgba(245,192,74,.55);background:linear-gradient(180deg,rgba(245,192,74,.10),var(--card))}
+.lotimg{width:min(62vw,250px);margin:10px auto 6px}
+.lotimg.small{width:min(40vw,150px)}
+.lotimg .avatar{font-size:78px}
+.lotname{margin:4px 0 12px;font:700 clamp(26px,8vw,36px)/1.1 var(--display);letter-spacing:.04em}
+.track.big{height:12px;margin:6px 0}
+.tl{font:700 22px var(--display);letter-spacing:.06em}
+.tl.hot{color:var(--red)}
+.price{font:700 clamp(34px,11vw,48px)/1.1 var(--display);color:var(--gold);margin:6px 0 2px}
+.blurb{margin:14px auto 0;max-width:420px;padding:12px 16px;border-left:3px solid var(--gold);background:var(--bg2);border-radius:0 12px 12px 0;font-style:italic;text-align:left;color:var(--text)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.quick button{padding:10px 4px}
+.bidsbox{padding:14px}
+.bid{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.bid:last-child{border:0}
+.bid b{color:var(--gold);font-family:var(--display);letter-spacing:.03em}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.pl.me{border-color:var(--gold)}
+.pn{font-weight:700;word-break:break-word}
+.pb{font:700 17px var(--display);color:var(--green);letter-spacing:.03em;margin-bottom:5px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:12px;background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:2px 9px;word-break:break-word}
+.team{padding:14px}
+.trow{display:grid;grid-template-columns:30px 46px 1fr auto;gap:11px;align-items:center}
+.trow .rk{font:700 22px var(--display);color:var(--muted);text-align:center}
+.trow .avatar{width:46px;height:46px;border-radius:50%;font-size:20px}
+.trow .nm{font-weight:700;word-break:break-word}
+.trow .av{font:700 26px var(--display);color:var(--gold);text-align:right;line-height:1}
+.trow .av small{display:block;font:500 12px system-ui;color:var(--muted);margin-top:3px}
+.team .meter{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;margin:10px 0}
+.team .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:99px}
+.winner{border-color:var(--gold);background:linear-gradient(180deg,rgba(245,192,74,.14),var(--card))}
+.winner .sc{font:700 40px var(--display);color:var(--gold)}
 </style>
 </head>
 <body>
@@ -135,7 +177,17 @@ const ERRORS = {
   bad_admin: "Admin şifresi yanlış.",
   voting_started: "Oylama başladığı için liste değiştirilemez. Önce oyları sıfırla.",
   voter_already_voted: "Oy kullanmış kişi silinemez.",
-  bad_name: "İsim boş olamaz."
+  bad_name: "İsim boş olamaz.",
+  lot_closed: "Bu aday için süre doldu.",
+  bad_amount: "Geçerli bir tutar yaz.",
+  not_enough_budget: "Bakiyen bu teklif için yetmiyor.",
+  already_highest: "En yüksek teklif zaten sende.",
+  bid_too_low: "Teklif, güncel tekliften yüksek olmalı.",
+  not_in_game: "Bu oyuna katılmadın, izleyicisin.",
+  auction_already_started: "Açık artırma zaten başladı.",
+  not_voting_phase: "Açık artırma başladıktan sonra kişi eklenemez.",
+  need_two_players: "Başlatmak için en az 2 kişi hazır olmalı.",
+  not_all_voted: "Herkes oy vermeden bu işlem yapılamaz."
 };
 
 const $app = document.getElementById("app");
@@ -156,7 +208,7 @@ function h(tag, props, ...kids) {
   }
   return e;
 }
-function mount(...nodes) { $app.replaceChildren(...nodes.flat()); window.scrollTo(0, 0); }
+function mount(...nodes) { $app.replaceChildren(...nodes.flat().filter(Boolean)); window.scrollTo(0, 0); }
 function toast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg; t.classList.add("show");
@@ -168,7 +220,7 @@ function errText(e) {
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.";
   return "Bir sorun oluştu (" + (m || "bilinmeyen") + ").";
 }
-function stopPoll() { clearInterval(pollTimer); pollTimer = null; }
+function stopPoll() { clearInterval(pollTimer); pollTimer = null; gameStop(); }
 
 async function rpc(fn, args) {
   const headers = { "Content-Type": "application/json", apikey: CONFIG.key };
@@ -238,7 +290,7 @@ async function voterView(token) {
   catch (e) { return mount(hero(), errorCard(e, () => voterView(token))); }
   if (!st.valid) return mount(hero(), h("div", { class: "card center" }, h("h3", {}, "Link geçersiz"),
     h("p", { class: "muted" }, "Bu link hatalı ya da silinmiş. Linki gönderen kişiden yenisini iste.")));
-  if (st.voted) return resultsView(token, st.name);
+  if (st.voted) return gameView(token, st.name);
   if (!st.candidates.length) return mount(hero("Merhaba " + st.name), h("div", { class: "card center" },
     h("h3", {}, "Liste hazırlanıyor"), h("p", { class: "muted" }, "Puanlanacak liste henüz eklenmedi, biraz sonra tekrar bak.")));
   renderBallot(token, st);
@@ -304,9 +356,9 @@ function renderBallot(token, st) {
       await rpc("gt_submit", { p_token: token, p_ratings: cands.map(c => ({ id: c.id, score: ratings[c.id] })) });
       clearDraft(token);
       toast("Oyların alındı ✓");
-      resultsView(token, st.name);
+      gameView(token, st.name);
     } catch (e) {
-      if (e.message === "already_voted") return resultsView(token, st.name);
+      if (e.message === "already_voted") return gameView(token, st.name);
       send.textContent = "Oyları gönder"; refresh();
       toast(errText(e));
     }
@@ -318,30 +370,279 @@ function renderBallot(token, st) {
 }
 
 /* ============================================================
-   SONUÇLAR
+   OYUN: LOBİ + EŞZAMANLI AÇIK ARTIRMA
+   Sunucu her şeyi yönetir; tarayıcı saniyede bir durumu sorar.
    ============================================================ */
-async function resultsView(token, name) {
-  stopPoll();
-  mount(hero(), spinner());
-  const load = async () => {
-    const res = await rpc("gt_results", { p_token: token });
-    if (res.open) { stopPoll(); mount(hero(name ? name + ", işte sonuçlar" : "Sonuçlar"), renderResults(res)); }
-    else mount(waitingCard(res));
-  };
-  try { await load(); } catch (e) { return mount(hero(), errorCard(e, () => resultsView(token, name))); }
-  if (!document.querySelector(".podium")) {
-    pollTimer = setInterval(() => load().catch(() => {}), 8000);
-  }
-}
-function waitingCard(res) {
-  const pct = res.total ? Math.round(res.voted / res.total * 100) : 0;
-  const ring = h("div", { class: "ring", style: "--p:" + pct }, h("div", {}, res.voted + "/" + res.total));
-  return [hero(), h("div", { class: "card center pop" },
-    h("h3", {}, "Oyların alındı ✓"), ring,
-    h("p", { class: "muted" }, "Herkes oy verince sonuçlar burada açılacak. Bu sayfa kendiliğinden güncellenir, istersen linke sonra tekrar girebilirsin."))];
+const money = n => "$" + Number(n || 0).toLocaleString("tr-TR");
+const BID_STEPS = [1000, 10000, 50000, 100000];
+let G = null;
+function gameStop() {
+  if (G) { G.alive = false; clearTimeout(G.spin); clearInterval(G.tick); }
+  G = null;
 }
 
+function spinReel(el, names, winner, ms, done) {
+  const t0 = performance.now();
+  const step = () => {
+    if (!G) return;
+    const p = (performance.now() - t0) / ms;
+    if (p >= 1) { el.textContent = winner; el.classList.add("land"); if (done) done(); return; }
+    el.textContent = names[Math.floor(Math.random() * names.length)] || "…";
+    G.spin = setTimeout(step, 60 + 340 * p * p);
+  };
+  step();
+}
+
+function playerStrip() {
+  const el = h("div", { class: "strip" });
+  el.upd = st => {
+    el.replaceChildren(...st.players.map(p => h("div", { class: "pl" + (p.id === st.me.id ? " me" : "") },
+      h("div", { class: "pn" }, (p.bonus ? "⭐ " : "") + p.name),
+      h("div", { class: "pb" }, money(p.budget)),
+      p.items.length
+        ? h("div", { class: "chips" }, p.items.map(i => h("span", { class: "chip" }, i.name + (i.price == null ? " 🎰" : ""))))
+        : h("div", { class: "muted small" }, "—"))));
+  };
+  return el;
+}
+
+async function gameView(token, name) {
+  stopPoll();
+  mount(hero(), spinner());
+  let cards;
+  try { cards = await rpc("gt_candidate_cards", { p_token: token }); }
+  catch (e) { return mount(hero(), errorCard(e, () => gameView(token, name))); }
+  const run = G = { token, name, cards: Object.fromEntries(cards.map(c => [c.id, c])), offset: 0, key: null, view: null,
+    st: null, busy: false, inflight: false, again: false, spin: null, tick: null, alive: true };
+  const left = () => run.st && run.st.deadline ? Math.max(0, run.st.deadline - (Date.now() + run.offset)) : 0;
+  const secs = () => Math.ceil(left() / 1000);
+  const sinceStart = () => (Date.now() + run.offset) - run.st.phase_at;
+  const cardOf = (cid, nm) => run.cards[cid] || { name: nm || "?" };
+
+  /* ----- lobi ----- */
+  function lobbyView(st) {
+    const cnt = h("div", { class: "muted", style: "margin-bottom:10px" });
+    const list = h("div", {});
+    const btn = h("button", { class: "big" });
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try { await rpc("gt_ready", { p_token: token, p_ready: !run.st.me.ready }); } catch (e) { toast(errText(e)); }
+      await run.poll(); btn.disabled = false;
+    };
+    const node = h("div", {},
+      h("div", { class: "card center pop" }, h("h3", {}, "Oyların alındı ✓"),
+        h("p", { class: "muted", style: "margin:4px 0 14px" }, "Açık artırmaya katılmak için HAZIRIM tuşuna bas. Admin başlatınca sadece hazır olanlar oyuna girer."), btn),
+      h("div", { class: "sec" }, "Lobi"), cnt, list);
+    return { node, update(s) {
+      const rd = s.lobby.filter(x => x.ready).length;
+      cnt.textContent = rd + " / " + s.lobby.length + " kişi hazır · admin başlatmayı bekliyor";
+      list.replaceChildren(...s.lobby.map(x => h("div", { class: "card vrow" }, h("div", { class: "nm" }, x.name),
+        h("span", { class: "badge " + (x.ready ? "ok" : "") }, x.ready ? "✓ hazır" : (x.voted ? "bekliyor" : "oy veriyor…")))));
+      btn.textContent = s.me.ready ? "Hazır değilim" : "✅ HAZIRIM";
+      btn.className = s.me.ready ? "big ghost" : "big";
+    } };
+  }
+
+  /* ----- başlangıç ruleti ----- */
+  function introView(st) {
+    const reel = h("div", { class: "reel" }, "🎰");
+    const msg = h("div", { class: "hb" });
+    const sub = h("div", { class: "muted" });
+    const tl = h("div", { class: "tl muted", style: "margin-top:14px" });
+    const strip = playerStrip();
+    const node = h("div", {}, h("div", { class: "card center pop" },
+      h("div", { class: "sec", style: "margin-top:0" }, "Başlangıç ruleti"),
+      h("p", { class: "muted", style: "margin:0 0 6px" }, "Rulet bir oyuncuya %20 fazla nakit verecek"), reel, msg, sub, tl), strip);
+    const SPIN = 5500;
+    const final = () => {
+      const top = Math.max(...run.st.players.map(p => p.budget));
+      const low = Math.min(...run.st.players.map(p => p.budget));
+      msg.textContent = "⭐ " + run.st.bonus + " +%20 nakit kazandı!";
+      sub.textContent = run.st.bonus + " " + money(top) + " ile başlıyor, diğerleri " + money(low);
+    };
+    return { node, after() {
+      const el = sinceStart();
+      if (el >= SPIN) { reel.textContent = st.bonus; reel.classList.add("land"); final(); }
+      else spinReel(reel, st.players.map(p => p.name), st.bonus, SPIN - el, final);
+    }, update(s) { strip.upd(s); }, tick() { tl.textContent = "İlk aday " + secs() + " sn sonra açılıyor"; } };
+  }
+
+  /* ----- canlı açık artırma ----- */
+  function lotView(st) {
+    const inGame = st.me.in_game, ord = st.lot.ord;
+    const c = cardOf(st.lot.cid, st.lot.cname);
+    const timerTxt = h("div", { class: "tl" });
+    const fill = h("i");
+    const price = h("div", { class: "price" });
+    const lead = h("div", { class: "muted" });
+    const bidsEl = h("div", { class: "bids" });
+    const inp = h("input", { type: "text", inputmode: "numeric", placeholder: "Kendi teklifin ($)", "aria-label": "Teklif tutarı", autocomplete: "off" });
+    const go = h("button", {}, "Teklif ver");
+    const quick = BID_STEPS.map(d => h("button", { class: "ghost sm", "data-d": d }, "+" + d.toLocaleString("tr-TR")));
+    const myb = h("div", { class: "muted small", style: "margin-top:8px;text-align:center" });
+    const strip = playerStrip();
+    let cur = st, winMax = 10000, lastDl = null;
+
+    const place = async amount => {
+      if (run.busy || !(amount >= 1)) return;
+      run.busy = true;
+      try { await rpc("gt_bid", { p_token: token, p_amount: amount }); inp.value = ""; toast("Teklifin: " + money(amount)); }
+      catch (e) { toast(errText(e)); }
+      run.busy = false; run.poll();
+    };
+    quick.forEach(b => b.onclick = () => place((cur.lot.high_bid || 0) + Number(b.dataset.d)));
+    go.onclick = () => place(Number(inp.value.replace(/\D/g, "")));
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
+
+    const controls = inGame
+      ? h("div", { class: "card" }, h("div", { class: "quick" }, quick),
+          h("div", { style: "display:flex;gap:8px;margin-top:10px" }, inp, go), myb)
+      : null;
+    const node = h("div", {},
+      h("div", { class: "card center pop" },
+        h("div", { class: "muted small" }, "ADAY " + ord + " / " + st.lot.total),
+        h("div", { class: "lotimg" }, avatar(c)), h("h2", { class: "lotname" }, c.name),
+        h("div", { class: "track big" }, fill), timerTxt, price, lead),
+      controls, h("div", { class: "card bidsbox" }, h("div", { class: "sec", style: "margin:0 0 8px" }, "Son teklifler"), bidsEl), strip);
+
+    const tick = () => {
+      const l = left();
+      timerTxt.textContent = l > 0 ? secs() + " sn" : "Süre doldu…";
+      timerTxt.className = "tl" + (l <= 3000 ? " hot" : "");
+      fill.style.width = Math.min(100, l / winMax * 100) + "%";
+      if (controls) {
+        const mine = cur.lot.high_id === cur.me.id, over = l <= 0;
+        quick.forEach(b => { const a = (cur.lot.high_bid || 0) + Number(b.dataset.d); b.disabled = over || mine || a > cur.me.budget; });
+        go.disabled = over || mine;
+      }
+    };
+    return { node, tick, update(s) {
+      cur = s;
+      if (s.deadline !== lastDl) { lastDl = s.deadline; winMax = Math.max(1000, left()); }
+      const L = s.lot;
+      price.textContent = L.high_bid ? money(L.high_bid) : "Açılış: $1";
+      lead.textContent = L.high_name ? (L.high_id === s.me.id ? "En yüksek teklif sende 🔥" : "Lider: " + L.high_name) : "Henüz teklif yok";
+      bidsEl.replaceChildren(...(L.bids.length ? L.bids.map(b => h("div", { class: "bid" }, h("span", {}, b.name), h("b", {}, money(b.amount))))
+        : [h("div", { class: "muted small" }, "İlk teklifi sen ver!")]));
+      myb.textContent = "Bakiyen: " + money(s.me.budget);
+      strip.upd(s); tick();
+    } };
+  }
+
+  /* ----- satış sonucu: hayırlı olsun ----- */
+  function interludeView(st) {
+    const L = st.lot, c = cardOf(L.cid, L.cname), sold = L.status === "sold";
+    const tl = h("div", { class: "tl muted", style: "margin-top:12px" });
+    const strip = playerStrip();
+    const mineWin = sold && L.winner === st.me.name;
+    const node = h("div", {}, h("div", { class: "card center pop " + (sold ? "sold" : "") },
+      sold ? h("div", { class: "party" }, "🎉") : h("div", { class: "party" }, "🤷"),
+      sold ? h("div", { class: "hb" }, "Hayırlı olsun " + L.winner + "!") : h("div", { class: "hb" }, "Talip çıkmadı"),
+      h("div", { class: "lotimg small" }, avatar(c)),
+      h("h2", { class: "lotname" }, c.name),
+      sold ? h("div", { class: "price" }, money(L.price)) : h("div", { class: "muted" }, "Sonda rulete girecek, rastgele biri ücretsiz alacak"),
+      sold && L.blurb ? h("blockquote", { class: "blurb" }, "“" + L.blurb + "”") : null,
+      mineWin ? h("div", { class: "muted small" }, "Bu aday artık envanterinde.") : null, tl), strip);
+    return { node, update(s) { strip.upd(s); }, tick() { tl.textContent = "Sıradaki aday " + secs() + " sn sonra"; } };
+  }
+
+  /* ----- talipsiz adaylar ruleti ----- */
+  function rouletteView(st) {
+    const R = st.reveal, c = cardOf(R.cid, R.cname);
+    const reel = h("div", { class: "reel" }, "🎰");
+    const msg = h("div", { class: "hb" }), blurb = h("div", {});
+    const strip = playerStrip();
+    const node = h("div", {}, h("div", { class: "card center pop" },
+      h("div", { class: "muted small" }, "TALİPSİZ ADAY RULETİ " + R.ord + " / " + R.total),
+      h("div", { class: "lotimg small" }, avatar(c)), h("h2", { class: "lotname" }, c.name),
+      reel, msg, blurb), strip);
+    const SPIN = 5000;
+    const final = () => {
+      msg.textContent = "🎉 Hayırlı olsun " + R.winner + "!";
+      if (R.blurb) blurb.replaceChildren(h("blockquote", { class: "blurb" }, "“" + R.blurb + "”"));
+    };
+    return { node, after() {
+      const el = sinceStart();
+      if (el >= SPIN) { reel.textContent = R.winner; reel.classList.add("land"); final(); }
+      else spinReel(reel, st.players.map(p => p.name), R.winner, SPIN - el, final);
+    }, update(s) { strip.upd(s); } };
+  }
+
+  /* ----- final ----- */
+  function doneView() {
+    const box = h("div", {}, spinner());
+    return { node: box, after() {
+      rpc("gt_results", { p_token: token }).then(res => {
+        if (res.open) box.replaceChildren(renderResults(res)); else box.replaceChildren(h("div", { class: "card center" }, "Sonuçlar hazırlanıyor…"));
+      }).catch(e => box.replaceChildren(errorCard(e, () => gameView(token, name))));
+    } };
+  }
+
+  const builders = { voting: lobbyView, intro: introView, lot: lotView, interlude: interludeView, roulette: rouletteView, done: doneView };
+  const keyOf = st => st.phase === "lot" ? "lot" + st.lot.ord : st.phase === "interlude" ? "int" + st.lot.ord
+    : st.phase === "roulette" ? "rou" + st.reveal.ord : st.phase;
+
+  function render(st) {
+    if (!st.valid || !G || G !== run) return;
+    run.st = st; run.offset = st.now - Date.now();
+    if (!st.me.voted) { stopPoll(); return voterView(token); }
+    if ((st.phase === "lot" && !st.lot) || (st.phase === "interlude" && !st.lot) || (st.phase === "roulette" && !st.reveal)) return;
+    const key = keyOf(st);
+    if (key !== run.key) {
+      clearTimeout(run.spin);
+      run.key = key;
+      const v = run.view = builders[st.phase](st);
+      const banner = st.phase !== "voting" && !st.me.in_game
+        ? h("div", { class: "card banner" }, "Bu oyuna hazır olmadığın için katılmadın, izleyici olarak takip ediyorsun.") : null;
+      mount(hero(), banner, v.node);
+      if (v.after) v.after();
+      if (st.phase === "done") { clearInterval(pollTimer); pollTimer = null; }
+    }
+    if (run.view.update) run.view.update(st);
+    if (run.view.tick) run.view.tick();
+  }
+
+  run.poll = async function poll() {
+    if (G !== run) return;
+    if (run.inflight) { run.again = true; return; }
+    run.inflight = true;
+    try { const st = await rpc("gt_game_state", { p_token: token }); render(st); } catch (_) { /* geçici bağlantı sorunu, bir sonraki turda tekrar */ }
+    run.inflight = false;
+    if (run.again) { run.again = false; run.poll(); }
+  };
+  run.tick = setInterval(() => { if (run.view && run.view.tick) run.view.tick(); }, 250);
+  pollTimer = setInterval(run.poll, 1000);
+  run.poll();
+}
+
+/* ============================================================
+   SONUÇLAR
+   ============================================================ */
+function renderTeams(teams) {
+  const fmt = v => v == null ? "–" : Number(v).toFixed(2).replace(".", ",");
+  if (!teams || !teams.length) return [];
+  const firsts = teams.filter(t => t.rank === 1).map(t => t.name).join(" & ");
+  const top = teams[0];
+  const banner = h("div", { class: "card center winner pop" },
+    h("div", { class: "muted small" }, "AÇIK ARTIRMA TAMAMLANDI"),
+    h("h3", { style: "font-size:28px;margin:6px 0" }, "👑 " + firsts + " kazandı!"),
+    h("div", { class: "sc" }, fmt(top.score) + " / 100"));
+  const rows = teams.map(t => h("div", { class: "card team" },
+    h("div", { class: "trow" }, h("div", { class: "rk" }, t.rank), avatar({ name: t.name }),
+      h("div", {}, h("div", { class: "nm" }, t.name), h("div", { class: "muted small" }, t.n + " kişi · " + money(t.spent) + " harcandı")),
+      h("div", { class: "av" }, fmt(t.score), h("small", {}, "/ 100"))),
+    h("div", { class: "meter" }, h("i", { style: "width:" + (t.score || 0) + "%" })),
+    t.items.length
+      ? h("div", { class: "chips" }, t.items.map(i => h("span", { class: "chip" }, i.name + " · " + (i.via === "rulet" ? "Rulet" : money(i.price)))))
+      : h("div", { class: "muted small" }, "Aday alamadı")));
+  return [banner, h("div", { class: "sec" }, "Takım sıralaması"), ...rows,
+    h("p", { class: "muted small", style: "text-align:center" }, "Takım puanı = adaylarının ortalama puanları (×20, 100 üzerinden). Bireysel puanlar gösterilmez."),
+    h("div", { class: "sec" }, "Aday puanları")];
+}
 function renderResults(res) {
+  return h("div", {}, renderTeams(res.teams), renderCandidateResults(res));
+}
+function renderCandidateResults(res) {
   const list = res.candidates;
   if (!list.length) return h("div", { class: "card center" }, "Henüz sonuç yok.");
   const fmt = v => v == null ? "–" : Number(v).toFixed(2).replace(".", ",");
@@ -406,21 +707,30 @@ async function adminView(secret) {
     const total = st.voters.length, voted = st.voters.filter(v => v.voted).length;
 
     /* durum */
+    const ready = st.voters.filter(v => v.ready).length;
+    const PH = { voting: "Oylama ve lobi", intro: "Başlangıç ruleti", lot: "Açık artırma sürüyor", interlude: "Açık artırma sürüyor", roulette: "Talipsiz adaylar ruleti", done: "Bitti, sonuçlar açık" };
     const status = h("div", { class: "card" },
-      h("div", { style: "display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center" },
-        h("div", {}, h("h3", {}, voted + " / " + total + " kişi oy verdi"),
-          h("div", { class: "muted small" }, st.open ? "Sonuçlar açık" : "Sonuçlar kapalı: herkes oy verince otomatik açılır")),
-        h("button", { class: "ghost sm", onclick: () => act("gt_admin_set_open", { p_open: !st.forced }, st.forced ? "Sonuçlar kapatıldı" : "Sonuçlar açıldı") },
-          st.forced ? "Zorla açmayı kapat" : "Sonuçları şimdi aç")),
+      h("h3", {}, voted + " / " + total + " kişi oy verdi · " + ready + " kişi hazır"),
+      h("div", { class: "muted small" }, PH[st.phase] || st.phase), h("div", { id: "adminlive", class: "small", style: "color:var(--gold);margin-top:4px" }),
+      h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;margin-top:12px" },
+        st.phase === "voting" ? h("button", { disabled: ready < 2, onclick: async () => {
+          if (await modal("Açık artırma başlasın mı?", ready + " kişi oyuna girecek. Hazır olmayanlar izleyici olur.", "Başlat")) act("gt_admin_start_auction", {}, "Açık artırma başladı");
+        } }, "▶ Açık artırmayı başlat (" + ready + " oyuncu)") : null,
+        st.phase !== "voting" ? h("button", { class: "danger sm", onclick: async () => {
+          if (await modal("Açık artırma sıfırlansın mı?", "Teklifler, bakiyeler ve envanterler silinir. Puanlar ve lobi kalır, herkes yeniden hazır demeli.", "Sıfırla", true)) act("gt_admin_reset_auction", {}, "Açık artırma sıfırlandı");
+        } }, "Açık artırmayı sıfırla") : null,
+        st.phase === "voting" && total > 0 && voted === total ? h("button", { class: "ghost sm", onclick: async () => {
+          if (await modal("Açık artırma olmadan açılsın mı?", "Sadece aday puanları gösterilir, takım sıralaması olmaz.", "Sonuçları aç")) act("gt_admin_skip_auction", {}, "Sonuçlar açıldı");
+        } }, "Açık artırma olmadan sonuçları aç") : null),
       h("p", { class: "muted small", style: "margin:10px 0 0" },
-        "Not: Sonuçlar herkes bitirmeden açılırsa, erken oy verenlerin puanları sonradan oy verenler tarafından tahmin edilebilir."));
+        "Herkes oyunu verip lobide HAZIRIM tuşuna basar. Başlat'a basınca sadece hazır olanlar oyuna girer; 2 kişiyle de 9 kişiyle de oynanabilir."));
 
     /* kişiler */
     const voters = st.voters.map(v => {
       const link = linkOf(v);
       const wa = "https://wa.me/?text=" + encodeURIComponent("GÖKTÜRK BÜYÜK TURNUVA oylaması 🏆\nSana özel link (kimseyle paylaşma):\n" + link);
       return h("div", { class: "card vrow" },
-        h("div", { class: "nm" }, v.name), h("span", { class: "badge " + (v.voted ? "ok" : "") }, v.voted ? "✓ oy verdi" : "bekliyor"),
+        h("div", { class: "nm" }, v.name), h("span", { class: "badge " + (v.voted ? "ok" : "") }, v.voted ? "✓ oy verdi" : "bekliyor"), v.ready ? h("span", { class: "badge ok" }, "✓ hazır") : null,
         h("button", { class: "ghost sm", onclick: () => copy(link) }, "Linki kopyala"),
         h("a", { class: "btn ghost sm", href: wa, target: "_blank", rel: "noopener" }, "WhatsApp"),
         v.voted ? null : h("button", { class: "danger sm", "aria-label": v.name + " kişisini sil", onclick: async () => {
@@ -440,14 +750,15 @@ async function adminView(secret) {
     const locked = st.voters.some(v => v.voted);
     const cands = st.candidates.map(c => {
       const nm = h("input", { type: "text", value: c.name, "aria-label": "İsim" });
+      const bl = h("input", { type: "text", value: c.blurb || "", placeholder: "Açık artırmada çıkacak cümle", "aria-label": "Cümle", style: "margin-top:8px" });
       const file = h("input", { type: "file", accept: "image/*", onchange: async e => {
         const f = e.target.files[0]; if (!f) return;
-        try { const photo = await shrinkPhoto(f); await act("gt_admin_update_candidate", { p_id: c.id, p_name: nm.value, p_photo: photo }, "Foto güncellendi"); }
+        try { const photo = await shrinkPhoto(f); await act("gt_admin_update_candidate", { p_id: c.id, p_name: nm.value, p_photo: photo, p_blurb: bl.value }, "Foto güncellendi"); }
         catch (er) { toast(errText(er)); }
       } });
       return h("div", { class: "card arow" }, avatar(c),
-        h("div", {}, nm, h("div", { class: "acts" },
-          h("button", { class: "ghost sm", onclick: () => act("gt_admin_update_candidate", { p_id: c.id, p_name: nm.value, p_photo: null }, "Kaydedildi") }, "İsmi kaydet"),
+        h("div", {}, nm, bl, h("div", { class: "acts" },
+          h("button", { class: "ghost sm", onclick: () => act("gt_admin_update_candidate", { p_id: c.id, p_name: nm.value, p_photo: null, p_blurb: bl.value }, "Kaydedildi") }, "İsim ve cümleyi kaydet"),
           h("span", { class: "btn ghost sm file" }, "Foto değiştir", file),
           locked ? null : h("button", { class: "danger sm", onclick: async () => {
             if (await modal(c.name + " silinsin mi?", "Listeden kaldırılır.", "Sil", true)) act("gt_admin_delete_candidate", { p_id: c.id }, "Silindi");
@@ -455,6 +766,7 @@ async function adminView(secret) {
     });
     let newPhoto = null;
     const newName = h("input", { type: "text", placeholder: "Aday adı", "aria-label": "Yeni aday adı" });
+    const newBlurb = h("input", { type: "text", placeholder: "Açık artırmada çıkacak cümle (sadece satışta gösterilir)", "aria-label": "Cümle", style: "margin-top:10px" });
     const prev = h("img", { class: "preview", alt: "", style: "display:none" });
     const newFile = h("input", { type: "file", accept: "image/*", onchange: async e => {
       const f = e.target.files[0]; if (!f) return;
@@ -462,18 +774,18 @@ async function adminView(secret) {
     } });
     const addC = h("div", { class: "card" },
       locked ? h("p", { class: "muted small", style: "margin:0" }, "Oylama başladığı için liste kilitli. Değiştirmek için aşağıdan oyları sıfırla.") : [
-        newName,
+        newName, newBlurb,
         h("div", { style: "display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap" }, prev,
           h("span", { class: "btn ghost sm file" }, "Foto seç", newFile),
           h("button", { onclick: async () => {
             if (!newName.value.trim()) return toast("Bir isim yaz");
-            await act("gt_admin_add_candidate", { p_name: newName.value, p_photo: newPhoto }, "Eklendi");
+            await act("gt_admin_add_candidate", { p_name: newName.value, p_photo: newPhoto, p_blurb: newBlurb.value }, "Eklendi");
           } }, "Adayı ekle"))]);
 
     const resultsBlock = st.results ? [h("div", { class: "sec" }, "Sonuçlar"), renderResults(st.results)] : [];
 
     const reset = h("div", { class: "card" }, h("p", { class: "muted small", style: "margin-top:0" },
-      "Tüm oyları siler, herkes yeniden oy verebilir. Kişiler, linkler ve liste kalır."),
+      "Tüm oyları ve açık artırmayı siler, herkes yeniden oy verebilir. Kişiler, linkler ve liste kalır."),
       h("button", { class: "danger", onclick: async () => {
         if (await modal("Tüm oylar silinsin mi?", "Bu işlem geri alınamaz.", "Evet, sıfırla", true)) act("gt_admin_reset", {}, "Oylar sıfırlandı");
       } }, "Oyları sıfırla"));
@@ -492,6 +804,19 @@ async function adminView(secret) {
       t.remove();
     }
   }
+  /* durum değişirse (yeni oy, yeni hazır, faz) paneli yeniler; yazı yazarken dokunmaz */
+  const liveTxt = s => s.phase === "lot" || s.phase === "interlude" ? "Aday " + s.lot_idx + " / " + s.n_lots : "";
+  pollTimer = setInterval(async () => {
+    try {
+      const s = await rpc("gt_admin_status", { p_admin: secret });
+      const el = document.getElementById("adminlive"); if (el) el.textContent = liveTxt(s);
+      const stv = st && st.voters;
+      if (!stv) return;
+      const changed = s.phase !== st.phase || s.voted !== stv.filter(v => v.voted).length || s.ready !== stv.filter(v => v.ready).length;
+      const typing = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+      if (changed && !typing) reload();
+    } catch (_) {}
+  }, 3000);
   reload();
 }
 
