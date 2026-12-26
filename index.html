@@ -188,6 +188,7 @@ button.big{width:100%;font-size:18px;padding:17px 18px;border-radius:18px}
 .seg{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:4;display:flex;gap:3px;padding:4px;border-radius:19px;background:rgba(64,12,32,.9);border:1px solid var(--line);margin:4px 0 14px}
 .seg button{flex:1;padding:11px 4px;font-size:15px;border-radius:15px;background:transparent;color:var(--muted)}
 .seg button.on{background:rgba(255,255,255,.2);color:#fff}
+.box{font-size:92px;line-height:1}
 /* ---- emoji ---- */
 .dock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;gap:2px;padding:5px;border-radius:22px;overflow:hidden}
 .typing .dock{display:none}
@@ -236,6 +237,8 @@ const ERRORS = {
   bad_transfer: "En az $30.000, en fazla $200.000 gönderebilirsin.",
   money_on_bid: "Paran şu anki teklifine ayrılmış, bu kadarını gönderemezsin.",
   too_fast: "Biraz yavaş, bir saniye sonra tekrar dene.",
+  joke_locked: "Oyun başladıktan sonra şaka ürünü değiştirilemez.",
+  bad_target_joke: "Şaka ürününün kime gideceğini seç.",
   fx_locked: "Oyun başladıktan sonra ödül ve ceza değiştirilemez.",
   already_highest: "En yüksek teklif zaten sende.",
   bid_too_low: "Teklif, güncel tekliften yüksek olmalı.",
@@ -591,8 +594,9 @@ function playerStrip() {
     el.replaceChildren(...st.players.map(p => h("div", { class: "pl" + (p.id === st.me.id ? " me" : "") },
       h("div", { class: "pn" }, (p.bonus && !hide ? "⭐ " : "") + p.name + (st.lot && st.lot.high_id === p.id && st.phase === "lot" ? " 🔥" : "")),
       h("div", { class: "pb" + (!hide && p.budget < 0 ? " neg" : "") }, "Kalan " + money(hide ? base : p.budget)),
-      p.items.length
-        ? h("div", { class: "chips" }, p.items.map(i => h("span", { class: "chip" }, i.name + (i.price == null ? " 🎰" : ""))))
+      p.items.length || (st.joke && st.joke.vid === p.id && st.phase !== "joke")
+        ? h("div", { class: "chips" }, p.items.map(i => h("span", { class: "chip" }, i.name + (i.price == null ? " 🎰" : ""))),
+            st.joke && st.joke.vid === p.id && st.phase !== "joke" ? h("span", { class: "chip" }, st.joke.name + " 🎁") : null)
         : h("div", { class: "muted small" }, "—"))));
   };
   return el;
@@ -677,6 +681,29 @@ async function gameView(token, name) {
       [3, 2, 1].forEach((n, i) => { if (t < i * 900 + 600) later(i * 900 - t, () => count(n)); });
       later(COUNT - t, spin);
     }, update(s) { strip.upd(s, !open); }, tick() { tl.textContent = "İlk ürün " + secs() + " sn sonra açılıyor"; } };
+  }
+
+  /* ----- şaka ürünü: 2 sn merak, sonra 10 sn ekranda ----- */
+  function jokeView(st) {
+    const J = st.joke, WAIT = 2000;
+    const box = h("div", { class: "box" }, "🎁"), body = h("div", {}, h("h2", {}, "Bunun sahibi belli…"), h("div", { class: "well" }, box));
+    const tl = h("div", { class: "tl muted", style: "margin-top:12px" }), strip = playerStrip();
+    const card = h("div", { class: "card center pop stage" }, h("div", { class: "muted small" }, "Özel teslimat"), body, tl);
+    const node = h("div", {}, card, strip), photo = rpc("gt_joke_photo", { p_token: token }).catch(() => ({}));
+    const open = async () => {
+      const pic = (await photo).photo;
+      if (!node.isConnected) return;
+      body.replaceChildren(h("div", { class: "hb" }, "🎁 Hayırlı olsun " + J.winner + "!"),
+        h("div", { class: "lotimg" }, avatar({ name: J.name, photo: pic })), h("h2", { class: "lotname" }, J.name),
+        J.blurb ? h("blockquote", { class: "blurb" }, "“" + J.blurb + "”") : "");
+      body.animate([{ transform: "scale(.8)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.3,1.5,.5,1)" });
+      burst(card);
+      if (navigator.vibrate) try { navigator.vibrate([20, 50, 40]); } catch (_) {}
+    };
+    return { node, after() {
+      box.animate([0, -10, 9, -8, 10, -6, 0].map((r, i) => ({ transform: "rotate(" + r + "deg) scale(" + (1 + i * .04) + ")" })), { duration: 650, iterations: 4 });
+      setTimeout(open, Math.max(0, WAIT - sinceStart()));
+    }, update(s) { strip.upd(s); }, tick() { tl.textContent = "Oyun " + secs() + " sn sonra devam ediyor"; } };
   }
 
   /* ----- canlı açık artırma ----- */
@@ -822,7 +849,7 @@ async function gameView(token, name) {
     } };
   }
 
-  const builders = { voting: lobbyView, intro: introView, lot: lotView, interlude: interludeView, roulette: rouletteView, done: doneView };
+  const builders = { voting: lobbyView, intro: introView, joke: jokeView, lot: lotView, interlude: interludeView, roulette: rouletteView, done: doneView };
   const keyOf = st => st.phase === "lot" ? "lot" + st.lot.ord : st.phase === "interlude" ? "int" + st.lot.ord
     : st.phase === "roulette" ? "rou" + st.reveal.ord : st.phase;
 
@@ -830,7 +857,7 @@ async function gameView(token, name) {
     if (!st.valid || !G || G !== run) return;
     run.st = st; run.emo.upd(st.emotes); run.emo.money(st);
     if (!st.me.voted) { stopPoll(); return voterView(token); }
-    if ((st.phase === "lot" && !st.lot) || (st.phase === "interlude" && !st.lot) || (st.phase === "roulette" && !st.reveal)) return;
+    if ((st.phase === "joke" && !st.joke) || (st.phase === "lot" && !st.lot) || (st.phase === "interlude" && !st.lot) || (st.phase === "roulette" && !st.reveal)) return;
     const key = keyOf(st);
     if (key !== run.key) {
       clearTimeout(run.spin);
@@ -954,6 +981,7 @@ async function adminView(secret) {
   const linkOf = v => base + "#k=" + v.token;
   /* sekme ve yarım kalan form, panel kendini yenileyince kaybolmasın */
   let tab = "game";
+  let jd = null;
   const draft = { name: "", blurb: "", photo: null, fx: 0, person: "" };
   const fxPick = (val, set) => {
     const mk = (v, cls, txt) => h("button", { class: cls, onclick: () => { val = val === v ? 0 : v; paint(); set(val); } }, txt);
@@ -975,7 +1003,7 @@ async function adminView(secret) {
 
     /* durum */
     const ready = st.voters.filter(v => v.ready).length;
-    const PH = { voting: "Oylama ve lobi", intro: "Başlangıç ruleti", lot: "Açık artırma sürüyor", interlude: "Açık artırma sürüyor", roulette: "Satılmayan ürünler ruleti", done: "Bitti, sonuçlar açık" };
+    const PH = { voting: "Oylama ve lobi", intro: "Başlangıç ruleti", joke: "Şaka ürünü gösteriliyor", lot: "Açık artırma sürüyor", interlude: "Açık artırma sürüyor", roulette: "Satılmayan ürünler ruleti", done: "Bitti, sonuçlar açık" };
     const status = h("div", { class: "card" },
       h("h3", {}, voted + " / " + total + " kişi oy verdi · " + ready + " kişi hazır"),
       h("div", { class: "muted small" }, PH[st.phase] || st.phase), h("div", { id: "adminlive", class: "small", style: "color:var(--gold);margin-top:4px" }),
@@ -1055,6 +1083,38 @@ async function adminView(secret) {
             } catch (e) { toast(errText(e)); }
           } }, "Ürünü ekle"))]);
 
+    /* şaka ürünü: oylanmaz, satılmaz, puana girmez */
+    if (!jd) jd = Object.assign({ name: "", blurb: "", voter_id: null }, st.joke, { fresh: null });
+    const jName = h("input", { type: "text", value: jd.name, placeholder: "Şaka ürününün adı", "aria-label": "Şaka ürünü adı", oninput: () => { jd.name = jName.value; } });
+    const jBlurb = h("input", { type: "text", value: jd.blurb || "", placeholder: "Ekranda çıkacak cümle", "aria-label": "Şaka cümlesi", style: "margin-top:10px", oninput: () => { jd.blurb = jBlurb.value; } });
+    const jPic = jd.fresh || jd.photo, jPrev = h("img", { class: "preview", alt: "", src: jPic || false, style: jPic ? "display:block" : "display:none" });
+    const jFile = h("input", { type: "file", accept: "image/*", "aria-label": "Şaka fotoğrafı", onchange: async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { jd.fresh = await shrinkPhoto(f); jPrev.src = jd.fresh; jPrev.style.display = "block"; } catch (er) { toast(errText(er)); }
+    } });
+    const jWho = h("div", { class: "who" }, st.voters.map(v => {
+      const b = h("button", { class: "ghost" + (jd.voter_id === v.id ? " on" : ""), onclick: () => { jd.voter_id = v.id; [...jWho.children].forEach(x => x.classList.toggle("on", x === b)); } }, v.name);
+      return b;
+    }));
+    const jTo = st.joke && st.voters.find(v => v.id === st.joke.voter_id);
+    const jokeCard = h("div", { class: "card" },
+      h("p", { class: "muted small", style: "margin:0 0 12px" }, "Bonus ruletinden sonra seçtiğin kişiye gider ve 10 saniye herkesin ekranında kalır. Oylanmaz, puanı ve parayı etkilemez. Seçtiğin kişi oyuna girmezse atlanır."),
+      jName, jBlurb, h("div", { class: "muted small", style: "margin:12px 0 -6px" }, "Kime gidecek?"), jWho,
+      h("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap" }, jPrev, h("span", { class: "btn ghost sm file" }, "Foto seç", jFile),
+        h("button", { onclick: async () => {
+          if (!jd.name.trim()) return toast("Bir isim yaz");
+          if (!jd.voter_id) return toast(ERRORS.bad_target_joke);
+          try {
+            await rpc("gt_admin_set_joke", { p_admin: secret, p_name: jd.name, p_photo: jd.fresh, p_blurb: jd.blurb || "", p_voter: jd.voter_id });
+            jd = null; toast("Şaka ürünü hazır"); await reload();
+          } catch (e) { toast(errText(e)); }
+        } }, "Kaydet"),
+        st.joke ? h("button", { class: "danger sm", onclick: async () => {
+          if (!await modal("Şaka ürünü kaldırılsın mı?", "Oyun normal akışıyla başlar.", "Kaldır", true)) return;
+          try { await rpc("gt_admin_clear_joke", { p_admin: secret }); jd = null; toast("Kaldırıldı"); await reload(); } catch (e) { toast(errText(e)); }
+        } }, "Kaldır") : null),
+      st.joke ? h("div", { class: "small", style: "margin-top:12px;color:var(--green)" }, jTo ? "✓ Hazır: " + st.joke.name + " → " + jTo.name : "Seçili kişi silinmiş, yeni birini seç.") : null);
+
     const resultsBlock = st.results ? [h("div", { class: "sec" }, "Sonuçlar"), renderResults(st.results)] : [];
 
     const reset = h("div", { class: "card" }, h("p", { class: "muted small", style: "margin-top:0" },
@@ -1071,7 +1131,7 @@ async function adminView(secret) {
     const view = {
       game: () => [status, h("div", { class: "sec" }, "Oylamayı sıfırla"), reset, resultsBlock, h("div", { class: "sec" }, "Telefondan yönet"), phone],
       people: () => [h("div", { class: "sec" }, "Yeni kişi"), addV, h("div", { class: "sec" }, "Kişiler ve özel linkleri"), voters, h("div", { class: "sec" }, "Oylamayı sıfırla"), reset],
-      items: () => [h("div", { class: "sec" }, "Yeni ürün"), addC, h("div", { class: "sec" }, "Açık artırılacak ürünler"), cands]
+      items: () => [h("div", { class: "sec" }, "Yeni ürün"), addC, h("div", { class: "sec" }, "Şaka ürünü"), jokeCard, h("div", { class: "sec" }, "Açık artırılacak ürünler"), cands]
     };
     mount(hero("Admin paneli"), seg, ...view[tab]());
     window.scrollTo(0, y);
