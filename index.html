@@ -164,11 +164,36 @@ button.big{width:100%;font-size:18px;padding:17px 18px;border-radius:18px}
 .pb{color:var(--green);margin-bottom:6px;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chip{font-size:12px;background:var(--well);border-radius:99px;padding:3px 10px;word-break:break-word}
+/* ---- ödül / ceza / harçlık ---- */
+.fx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fx button{padding:12px 4px;font-size:14px;border-radius:14px}
+.fx .win{background:rgba(60,214,130,.17);color:#a4f7c8;box-shadow:inset 0 0 0 1px rgba(127,240,180,.32)}
+.fx .lose{background:rgba(255,80,92,.17);color:#ffb9be;box-shadow:inset 0 0 0 1px rgba(255,130,138,.34)}
+.fx .win.on{background:#1da65b;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.fx .lose.on{background:#dc2f40;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.fxb{margin-top:12px;padding:15px 12px;border-radius:18px;font:600 clamp(19px,5.6vw,25px)/1.2 var(--display);letter-spacing:-.025em;opacity:0}
+.fxb.win{background:linear-gradient(180deg,#2cc46f,#168a4a)}
+.fxb.lose{background:linear-gradient(180deg,#f0404f,#ad1a2a)}
+.pb.neg{color:var(--red)}
+#toast{width:max-content}
+.arow{align-items:start}
+.sec.split{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px;margin:14px 0 12px;max-height:32vh;overflow:auto}
+.who button,.amts button{padding:11px 6px;font-size:14px;border-radius:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who button.on{background:#fff;color:var(--ink)}
+.amts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.gifts{position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top));width:min(66vw,320px);z-index:8;pointer-events:none;display:grid;gap:6px}
+.gift{padding:11px 14px;border-radius:18px;background:linear-gradient(180deg,#2cc46f,#168a4a);border:1px solid rgba(255,255,255,.3);box-shadow:0 12px 30px rgba(0,0,0,.3);font-size:14px;font-weight:500;line-height:1.3}
+.gift b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em}
+.seg{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:4;display:flex;gap:3px;padding:4px;border-radius:19px;background:rgba(64,12,32,.9);border:1px solid var(--line);margin:4px 0 14px}
+.seg button{flex:1;padding:11px 4px;font-size:15px;border-radius:15px;background:transparent;color:var(--muted)}
+.seg button.on{background:rgba(255,255,255,.2);color:#fff}
 /* ---- emoji ---- */
 .dock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;gap:2px;padding:5px;border-radius:22px;overflow:hidden}
 .typing .dock{display:none}
 .dock button{width:48px;height:44px;padding:0;border-radius:16px;background:transparent;font-size:25px;line-height:44px}
-.dock.cool button{opacity:.38}
+.dock.cool button:not(.pay){opacity:.38}
+.dock .pay{background:rgba(255,255,255,.17);margin-left:5px}
 .dock u{position:absolute;left:0;bottom:0;width:100%;height:3px;background:#fff;transform:translateX(-101%)}
 .emotes{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .emote{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px 0 6px;border-radius:99px;background:rgba(74,12,32,.9);border:1px solid var(--line);font-size:12px;font-weight:500}
@@ -200,12 +225,18 @@ const ERRORS = {
   bad_ratings: "Puanlar eksik ya da hatalı, sayfayı yenileyip tekrar dene.",
   no_candidates: "Puanlanacak liste henüz hazır değil.",
   bad_admin: "Admin şifresi yanlış.",
-  voting_started: "Oylama başladığı için liste değiştirilemez. Önce oyları sıfırla.",
+  voting_started: "Oylama başladığı için liste değiştirilemez. Önce oylamayı sıfırla.",
   voter_already_voted: "Oy kullanmış kişi silinemez.",
   bad_name: "İsim boş olamaz.",
   lot_closed: "Bu ürün için süre doldu.",
   bad_amount: "Geçerli bir tutar yaz.",
   not_enough_budget: "Bakiyen bu teklif için yetmiyor.",
+  transfer_closed: "Para sadece açık artırma sırasında gönderilebilir.",
+  bad_target: "Kime göndereceğini seç.",
+  bad_transfer: "En az $30.000, en fazla $200.000 gönderebilirsin.",
+  money_on_bid: "Paran şu anki teklifine ayrılmış, bu kadarını gönderemezsin.",
+  too_fast: "Biraz yavaş, bir saniye sonra tekrar dene.",
+  fx_locked: "Oyun başladıktan sonra ödül ve ceza değiştirilemez.",
   already_highest: "En yüksek teklif zaten sende.",
   bid_too_low: "Teklif, güncel tekliften yüksek olmalı.",
   not_in_game: "Bu oyuna katılmadın, izleyicisin.",
@@ -416,23 +447,58 @@ function renderBallot(token, st) {
    OYUN: LOBİ + EŞZAMANLI AÇIK ARTIRMA
    Sunucu her şeyi yönetir; tarayıcı saniyede bir durumu sorar.
    ============================================================ */
-const money = n => "$" + Number(n || 0).toLocaleString("tr-TR");
+const money = n => (n < 0 ? "−$" : "$") + Math.abs(Number(n || 0)).toLocaleString("tr-TR");
 const BID_STEPS = [1000, 10000, 50000, 100000];
 let G = null;
 function gameStop() {
-  if (G) { G.alive = false; clearTimeout(G.spin); clearInterval(G.tick); cancelAnimationFrame(G.raf); G.emo.remove(); }
+  if (G) { G.alive = false; clearTimeout(G.spin); clearInterval(G.tick); cancelAnimationFrame(G.raf); G.emo.remove(); if (G.sheet) G.sheet.remove(); }
   G = null;
 }
 
 /* ----- emoji: herkes 2 saniyede 1 atar, sağ üstte en yeni üstte olacak şekilde en fazla 4 tane görünür ----- */
 const EMOTES = ["😍", "😂", "😡", "🥵", "👎"], EMOTE_NAMES = ["Aşık", "Kahkaha", "Sinirli", "Terleyen", "Beğenmedim"];
 const EMOTE_LIFE = 6000, EMOTE_GAP = 2000;
+const PAY_MIN = 30000, PAY_MAX = 200000;
+/* para gönderme penceresi */
+function paySheet(run) {
+  if (!run || !run.st || run.sheet) return;
+  let to = null;
+  const close = () => { ov.remove(); run.sheet = null; };
+  const who = h("div", { class: "who" }, run.st.players.filter(p => p.id !== run.st.me.id).map(p => {
+    const b = h("button", { class: "ghost", onclick: () => { to = p; [...who.children].forEach(x => x.classList.toggle("on", x === b)); } }, p.name);
+    return b;
+  }));
+  const inp = h("input", { type: "text", inputmode: "numeric", placeholder: "Tutar ($30.000 – $200.000)", "aria-label": "Gönderilecek tutar", autocomplete: "off",
+    oninput: () => { const n = inp.value.replace(/\D/g, "").slice(0, 7); inp.value = n ? Number(n).toLocaleString("tr-TR") : ""; } });
+  const amts = h("div", { class: "amts" }, [30000, 50000, 100000, 200000].map(a =>
+    h("button", { class: "ghost", onclick: () => { inp.value = a.toLocaleString("tr-TR"); } }, a / 1000 + "k")));
+  const ok = h("button", { onclick: async () => {
+    const amount = Number(inp.value.replace(/\D/g, ""));
+    if (!to) return toast(ERRORS.bad_target);
+    if (amount < PAY_MIN || amount > PAY_MAX) return toast(ERRORS.bad_transfer);
+    ok.disabled = true;
+    try {
+      await rpc("gt_transfer", { p_token: run.token, p_to: to.id, p_amount: amount });
+      close(); toast("Para gönderildi: " + to.name + " · " + money(amount)); run.poll();
+    } catch (e) { ok.disabled = false; toast(errText(e)); }
+  } }, "Gönder");
+  const ov = h("div", { class: "ov", onclick: e => { if (e.target === ov) close(); } },
+    h("div", { class: "modal pop", role: "dialog", "aria-modal": "true" }, h("h3", {}, "Para gönder"),
+      h("div", { class: "muted small" }, "Bakiyen: " + money(run.st.me.budget)), who, inp, amts,
+      h("div", { class: "acts" }, h("button", { class: "ghost", onclick: close }, "Vazgeç"), ok)));
+  run.sheet = ov;
+  document.body.append(ov);
+}
+
 function emoteUi(token, myName) {
   const seen = new Set();
   const stack = h("div", { class: "emotes", "aria-live": "polite" });
   const cool = h("u");
   const dock = h("div", { class: "dock", role: "group", "aria-label": "Emoji gönder" },
     EMOTES.map((e, i) => h("button", { "aria-label": EMOTE_NAMES[i], onclick: () => send(i + 1) }, e)), cool);
+  const pay = h("button", { class: "pay", "aria-label": "Para gönder", style: "display:none", onclick: () => paySheet(G) }, "💸");
+  dock.append(pay);
+  const gifts = h("div", { class: "gifts", "aria-live": "polite" }), got = new Set();
   let lock = 0;
   function add(id, name, code, life) {
     if (seen.has(id) || life < 300) return;
@@ -456,8 +522,22 @@ function emoteUi(token, myName) {
     try { const r = await rpc("gt_emote", { p_token: token, p_code: code }); add(r.id, myName, code, EMOTE_LIFE); }
     catch (e) { if (e.message !== "too_fast") toast(errText(e)); }
   }
-  document.body.append(stack, dock);
-  return { upd(list) { (list || []).forEach(x => add(x.id, x.name, x.code, EMOTE_LIFE - x.age)); }, remove() { stack.remove(); dock.remove(); } };
+  document.body.append(stack, dock, gifts);
+  return { money(st) {
+    const on = st.me.in_game && (st.phase === "lot" || st.phase === "interlude");
+    pay.style.display = on ? "" : "none";
+    if (!on && G && G.sheet) { G.sheet.remove(); G.sheet = null; }
+    (st.gifts || []).forEach(t => {
+      if (got.has(t.id)) return;
+      got.add(t.id);
+      const el = h("div", { class: "gift" }, t.from + " size harçlık gönderdi", h("b", {}, "+" + money(t.amount)));
+      gifts.prepend(el);
+      while (gifts.children.length > 3) gifts.lastChild.remove();
+      el.animate([{ transform: "translateY(-70px) scale(.9)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.3,1.4,.5,1)" });
+      if (navigator.vibrate) try { navigator.vibrate([20, 50, 20]); } catch (_) {}
+      setTimeout(() => { el.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-20px)" }], { duration: 300, fill: "forwards" }).onfinish = () => el.remove(); }, 5500);
+    });
+  }, upd(list) { (list || []).forEach(x => add(x.id, x.name, x.code, EMOTE_LIFE - x.age)); }, remove() { stack.remove(); dock.remove(); gifts.remove(); } };
 }
 
 /* ----- isim makarası: tek parça akan şerit, GPU'da kayar, yavaşlayarak sunucunun seçtiği kişide durur ----- */
@@ -503,10 +583,14 @@ function playerStrip() {
   const el = h("div", { class: "strip" });
   /* hide: başlangıç ruleti bitmeden kimin bonus aldığı yıldızdan ya da paradan anlaşılmasın */
   el.upd = (st, hide) => {
+    /* değişmediyse dokunma: saniyede bir yeniden çizmek kaydırmayı ve dokunmayı bozar */
+    const sig = JSON.stringify([st.players, !!hide, st.phase, st.lot && st.lot.high_id]);
+    if (sig === el._sig) return;
+    el._sig = sig;
     const base = Math.min(...st.players.map(p => p.budget));
     el.replaceChildren(...st.players.map(p => h("div", { class: "pl" + (p.id === st.me.id ? " me" : "") },
       h("div", { class: "pn" }, (p.bonus && !hide ? "⭐ " : "") + p.name + (st.lot && st.lot.high_id === p.id && st.phase === "lot" ? " 🔥" : "")),
-      h("div", { class: "pb" }, "Kalan " + money(hide ? base : p.budget)),
+      h("div", { class: "pb" + (!hide && p.budget < 0 ? " neg" : "") }, "Kalan " + money(hide ? base : p.budget)),
       p.items.length
         ? h("div", { class: "chips" }, p.items.map(i => h("span", { class: "chip" }, i.name + (i.price == null ? " 🎰" : ""))))
         : h("div", { class: "muted small" }, "—"))));
@@ -632,7 +716,7 @@ async function gameView(token, name) {
         h("div", { class: "muted small" }, "ÜRÜN " + ord + " / " + st.lot.total),
         h("div", { class: "lotimg" }, avatar(c)), h("h2", { class: "lotname" }, c.name),
         track, timerTxt, price, lead),
-      controls, h("div", { class: "sec" }, "Oyuncuların kalan parası"), strip,
+      controls, h("div", { class: "sec split" }, "Oyuncuların kalan parası", inGame ? h("button", { class: "ghost sm", onclick: () => paySheet(run) }, "Para gönder") : null), strip,
       h("div", { class: "card bidsbox" }, h("div", { class: "sec", style: "margin:0 0 8px" }, "Son teklifler"), bidsEl));
 
     const tick = () => {
@@ -683,15 +767,29 @@ async function gameView(token, name) {
     const tl = h("div", { class: "tl muted", style: "margin-top:12px" });
     const strip = playerStrip();
     const mineWin = sold && L.winner === st.me.name;
-    const node = h("div", {}, h("div", { class: "card center pop " + (sold ? "sold" : "") },
+    /* ödül / ceza: satış kesinleştikten bir an sonra patlar */
+    const fx = !L.fx ? null : h("div", { class: "fxb " + (L.fx > 0 ? "win" : "lose") },
+      L.fx > 0 ? L.winner + " 100k dolar kazandııı!!!" : "batırırım adamı -100.000");
+    const card = h("div", { class: "card center pop stage " + (sold ? "sold" : "") },
       sold ? h("div", { class: "party" }, "🎉") : h("div", { class: "party" }, "🤷"),
       sold ? h("div", { class: "hb" }, "Hayırlı olsun " + L.winner + "!") : h("div", { class: "hb" }, "Talip çıkmadı"),
       h("div", { class: "lotimg small" }, avatar(c)),
       h("h2", { class: "lotname" }, c.name),
       sold ? h("div", { class: "price" }, money(L.price)) : h("div", { class: "muted" }, "Sonda rulete girecek, rastgele biri ücretsiz alacak"),
+      fx,
       sold && L.blurb ? h("blockquote", { class: "blurb" }, "“" + L.blurb + "”") : null,
-      mineWin ? h("div", { class: "muted small" }, "Bu ürün artık envanterinde.") : null, tl), strip);
-    return { node, update(s) { strip.upd(s); }, tick() { tl.textContent = "Sıradaki ürün " + secs() + " sn sonra"; } };
+      mineWin ? h("div", { class: "muted small" }, "Bu ürün artık envanterinde.") : null, tl);
+    const node = h("div", {}, card, strip);
+    return { node, after() {
+      if (!fx) return;
+      setTimeout(() => {
+        if (!node.isConnected) return;
+        fx.animate([{ transform: "scale(.5)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.3,1.7,.5,1)", fill: "forwards" });
+        if (L.fx > 0) burst(card);
+        else card.animate([0, -9, 8, -6, 5, -2, 0].map(x => ({ transform: "translateX(" + x + "px)" })), { duration: 480 });
+        if (navigator.vibrate) try { navigator.vibrate(L.fx > 0 ? [15, 40, 15, 40, 30] : [120]); } catch (_) {}
+      }, Math.max(0, 1100 - sinceStart()));
+    }, update(s) { strip.upd(s); }, tick() { tl.textContent = "Sıradaki ürün " + secs() + " sn sonra"; } };
   }
 
   /* ----- talipsiz adaylar ruleti ----- */
@@ -730,7 +828,7 @@ async function gameView(token, name) {
 
   function render(st) {
     if (!st.valid || !G || G !== run) return;
-    run.st = st; run.emo.upd(st.emotes);
+    run.st = st; run.emo.upd(st.emotes); run.emo.money(st);
     if (!st.me.voted) { stopPoll(); return voterView(token); }
     if ((st.phase === "lot" && !st.lot) || (st.phase === "interlude" && !st.lot) || (st.phase === "roulette" && !st.reveal)) return;
     const key = keyOf(st);
@@ -854,8 +952,25 @@ async function adminView(secret) {
   };
   const base = location.origin + location.pathname;
   const linkOf = v => base + "#k=" + v.token;
+  /* sekme ve yarım kalan form, panel kendini yenileyince kaybolmasın */
+  let tab = "game";
+  const draft = { name: "", blurb: "", photo: null, fx: 0, person: "" };
+  const fxPick = (val, set) => {
+    const mk = (v, cls, txt) => h("button", { class: cls, onclick: () => { val = val === v ? 0 : v; paint(); set(val); } }, txt);
+    const win = mk(1, "win", "Ödül +100k $"), lose = mk(-1, "lose", "Ceza −100k $");
+    const paint = () => [[win, 1], [lose, -1]].forEach(([b, v]) => { b.classList.toggle("on", val === v); b.setAttribute("aria-pressed", String(val === v)); });
+    paint();
+    return h("div", { class: "fx" }, win, lose);
+  };
+  async function share(text, what) {
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) {
+      try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    copy(text, what);
+  }
 
   function draw() {
+    const y = window.scrollY;
     const total = st.voters.length, voted = st.voters.filter(v => v.voted).length;
 
     /* durum */
@@ -889,14 +1004,15 @@ async function adminView(secret) {
           if (await modal(v.name + " silinsin mi?", "Bu kişinin linki çalışmaz hale gelir.", "Sil", true)) act("gt_admin_delete_voter", { p_id: v.id }, "Silindi");
         } }, "Sil"));
     });
-    const names = h("textarea", { placeholder: "Her satıra bir isim yaz", "aria-label": "Oy verecek kişiler" });
+    const names = h("input", { type: "text", value: draft.person, placeholder: "Kişi adı (virgülle birden fazla)", "aria-label": "Oy verecek kişiler", autocomplete: "off",
+      oninput: () => { draft.person = names.value; } });
     const addV = h("div", { class: "card" }, names,
       h("div", { style: "margin-top:10px" }, h("button", { onclick: async () => {
-        const list = names.value.split("\n").map(s => s.trim()).filter(Boolean);
+        const list = names.value.split(/[\n,]/).map(s => s.trim()).filter(Boolean);
         if (!list.length) return toast("En az bir isim yaz");
-        try { for (const n of list) await rpc("gt_admin_add_voter", { p_admin: secret, p_name: n }); toast(list.length + " kişi eklendi"); await reload(); }
+        try { for (const n of list) await rpc("gt_admin_add_voter", { p_admin: secret, p_name: n }); draft.person = ""; toast(list.length + " kişi eklendi, linki hazır"); await reload(); }
         catch (e) { toast(errText(e)); await reload(); }
-      } }, "Kişileri ekle ve link üret")));
+      } }, "Kişiyi ekle, link oluştur")));
 
     /* adaylar */
     const locked = st.voters.some(v => v.voted);
@@ -909,43 +1025,56 @@ async function adminView(secret) {
         catch (er) { toast(errText(er)); }
       } });
       return h("div", { class: "card arow" }, avatar(c),
-        h("div", {}, nm, bl, h("div", { class: "acts" },
+        h("div", {}, nm, bl, fxPick(c.fx || 0, async v => {
+          try { await rpc("gt_admin_update_candidate", { p_admin: secret, p_id: c.id, p_name: c.name, p_photo: null, p_blurb: null, p_fx: v }); c.fx = v; toast(v > 0 ? "Ödül koyuldu" : v < 0 ? "Ceza koyuldu" : "Ödül/ceza kaldırıldı"); }
+          catch (e) { toast(errText(e)); reload(); }
+        }), h("div", { class: "acts" },
           h("button", { class: "ghost sm", onclick: () => act("gt_admin_update_candidate", { p_id: c.id, p_name: nm.value, p_photo: null, p_blurb: bl.value }, "Kaydedildi") }, "İsim ve cümleyi kaydet"),
           h("span", { class: "btn ghost sm file" }, "Foto değiştir", file),
           locked ? null : h("button", { class: "danger sm", onclick: async () => {
             if (await modal(c.name + " silinsin mi?", "Listeden kaldırılır.", "Sil", true)) act("gt_admin_delete_candidate", { p_id: c.id }, "Silindi");
           } }, "Sil"))));
     });
-    let newPhoto = null;
-    const newName = h("input", { type: "text", placeholder: "Ürün adı", "aria-label": "Yeni ürün adı" });
-    const newBlurb = h("input", { type: "text", placeholder: "Açık artırmada çıkacak cümle (sadece satışta gösterilir)", "aria-label": "Cümle", style: "margin-top:10px" });
-    const prev = h("img", { class: "preview", alt: "", style: "display:none" });
+    const newName = h("input", { type: "text", value: draft.name, placeholder: "Ürün adı", "aria-label": "Yeni ürün adı", oninput: () => { draft.name = newName.value; } });
+    const newBlurb = h("input", { type: "text", value: draft.blurb, placeholder: "Satılınca çıkacak cümle", "aria-label": "Cümle", style: "margin-top:10px", oninput: () => { draft.blurb = newBlurb.value; } });
+    const prev = h("img", { class: "preview", alt: "", src: draft.photo || false, style: draft.photo ? "display:block" : "display:none" });
     const newFile = h("input", { type: "file", accept: "image/*", onchange: async e => {
       const f = e.target.files[0]; if (!f) return;
-      try { newPhoto = await shrinkPhoto(f); prev.src = newPhoto; prev.style.display = "block"; } catch (er) { toast(errText(er)); }
+      try { draft.photo = await shrinkPhoto(f); prev.src = draft.photo; prev.style.display = "block"; } catch (er) { toast(errText(er)); }
     } });
     const addC = h("div", { class: "card" },
-      locked ? h("p", { class: "muted small", style: "margin:0" }, "Oylama başladığı için liste kilitli. Değiştirmek için aşağıdan oyları sıfırla.") : [
-        newName, newBlurb,
+      locked ? h("p", { class: "muted small", style: "margin:0" }, "Oylama başladığı için liste kilitli. Değiştirmek için Oyun sekmesinden oylamayı sıfırla.") : [
+        newName, newBlurb, fxPick(draft.fx, v => { draft.fx = v; }),
         h("div", { style: "display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap" }, prev,
           h("span", { class: "btn ghost sm file" }, "Foto seç", newFile),
           h("button", { onclick: async () => {
             if (!newName.value.trim()) return toast("Bir isim yaz");
-            await act("gt_admin_add_candidate", { p_name: newName.value, p_photo: newPhoto, p_blurb: newBlurb.value }, "Eklendi");
+            try {
+              await rpc("gt_admin_add_candidate", { p_admin: secret, p_name: draft.name, p_photo: draft.photo, p_blurb: draft.blurb, p_fx: draft.fx });
+              Object.assign(draft, { name: "", blurb: "", photo: null, fx: 0 }); toast("Eklendi"); await reload();
+            } catch (e) { toast(errText(e)); }
           } }, "Ürünü ekle"))]);
 
     const resultsBlock = st.results ? [h("div", { class: "sec" }, "Sonuçlar"), renderResults(st.results)] : [];
 
     const reset = h("div", { class: "card" }, h("p", { class: "muted small", style: "margin-top:0" },
-      "Tüm oyları ve açık artırmayı siler, herkes yeniden oy verebilir. Kişiler, linkler ve liste kalır."),
+      "Tüm oyları ve açık artırmayı siler, herkes aynı linkle yeniden oy verir. Kişiler, linkler ve ürünler kalır."),
       h("button", { class: "danger", onclick: async () => {
-        if (await modal("Tüm oylar silinsin mi?", "Bu işlem geri alınamaz.", "Evet, sıfırla", true)) act("gt_admin_reset", {}, "Oylar sıfırlandı");
-      } }, "Oyları sıfırla"));
+        if (await modal("Tüm oylar silinsin mi?", "Bu işlem geri alınamaz.", "Evet, sıfırla", true)) act("gt_admin_reset", {}, "Oylama sıfırlandı");
+      } }, "Oylamayı sıfırla"));
 
-    mount(hero("Admin paneli"), status,
-      h("div", { class: "sec" }, "Oy verecek kişiler ve linkleri"), voters, addV,
-      h("div", { class: "sec" }, "Açık artırılacak ürünler"), cands, addC,
-      resultsBlock, h("div", { class: "sec" }, "Tehlikeli bölge"), reset);
+    const phone = h("div", { class: "card" }, h("p", { class: "muted small", style: "margin-top:0" },
+      "Bu panel telefonda da aynı şekilde çalışır. Linki sadece kendine gönder, bu linke sahip olan herkes oyunu yönetir."),
+      h("button", { class: "ghost", onclick: () => share(base + "#admin=" + encodeURIComponent(secret)) }, "Admin linkini kendime gönder"));
+    const seg = h("div", { class: "seg" }, [["game", "Oyun"], ["people", "Kişiler " + total], ["items", "Ürünler " + st.candidates.length]].map(([k, t]) =>
+      h("button", { class: tab === k ? "on" : "", "aria-pressed": String(tab === k), onclick: () => { tab = k; draw(); window.scrollTo(0, 0); } }, t)));
+    const view = {
+      game: () => [status, h("div", { class: "sec" }, "Oylamayı sıfırla"), reset, resultsBlock, h("div", { class: "sec" }, "Telefondan yönet"), phone],
+      people: () => [h("div", { class: "sec" }, "Yeni kişi"), addV, h("div", { class: "sec" }, "Kişiler ve özel linkleri"), voters, h("div", { class: "sec" }, "Oylamayı sıfırla"), reset],
+      items: () => [h("div", { class: "sec" }, "Yeni ürün"), addC, h("div", { class: "sec" }, "Açık artırılacak ürünler"), cands]
+    };
+    mount(hero("Admin paneli"), seg, ...view[tab]());
+    window.scrollTo(0, y);
   }
 
   async function copy(text) {
